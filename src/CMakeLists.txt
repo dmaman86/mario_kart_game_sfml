@@ -2,10 +2,11 @@ target_sources (test_mario_kart PRIVATE
 		"Button.cpp"
 		"main.cpp"
         "MarioKart.cpp"
-		"Services.cpp"
 		"Utilities.cpp"
 		)
 
+add_subdirectory(Domain)
+add_subdirectory(Infrastructure)
 add_subdirectory(GameObjects)
 add_subdirectory(GameTools)
 add_subdirectory(GuiItems)

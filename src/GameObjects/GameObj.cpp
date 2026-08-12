@@ -4,40 +4,23 @@
 
 //================================= Constructors ==============================
 GameObj::GameObj(const sf::Texture& tex, const sf::Vector2f& loc, const sf::Vector2f& pos) :
-    m_location(pos),
-    m_is_in_angle(false),
-    m_is_active (true)
+    GameObjEntity(Vec2{ pos.x, pos.y }),
+    m_render(tex)
 {
-	m_sprite.setTexture(tex);
-	m_sprite.setPosition(loc);
-}
-
-//=============================================================================
-GameObj::GameObj():
-    m_is_in_angle(false),
-    m_is_active(true)
-{
+	m_render.sprite().setPosition(loc);
 }
 
 //=============================================================================
 const bool GameObj::collisionWith(const GameObj& obj) const
 {
-	return obj.m_sprite.getGlobalBounds().intersects(this->m_sprite.getGlobalBounds())
-		&& (calcLength( obj.m_sprite.getPosition(), this->m_sprite.getPosition()) 
+	return obj.m_render.getGlobalBounds().findIntersection(this->m_render.getGlobalBounds()).has_value()
+		&& (calcLength( obj.m_render.sprite().getPosition(), this->m_render.sprite().getPosition())
 				< COLLISION_DIS );
 }
 
 //=============================================================================
-void GameObj::setLocation(const float x, const float y)
+void GameObj::draw(sf::RenderTarget& target) const
 {
-	m_location.x = x; 
-	m_location.y = y;
-}
-
-//=============================================================================
-void GameObj::draw(sf::RenderTarget& target, sf::RenderStates states) const
-{
-	states.transform *= getTransform();
-	if (m_is_active)
-		target.draw(m_sprite);
+	if (getIsActive())
+		target.draw(m_render);
 }

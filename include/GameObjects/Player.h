@@ -1,8 +1,10 @@
 #pragma once
 #include <string>
+#include <optional>
 #include "Animation.h"
 #include "PlayerBase.h"
 #include "Macros.h"
+#include "Controls.h"
 
 // Forward declaration
 class FloorAsphalt;
@@ -18,8 +20,7 @@ class Player : public PlayerBase {
 
 public:
 	//================ Constructor / Destructor ===================
-	Player();
-	Player(const sf::Vector2f &,const sf::Vector2f & 
+	Player(const sf::Vector2f &,const sf::Vector2f &
 			,const std::string& ,const bool);
 	~Player() = default;
 
@@ -31,8 +32,8 @@ public:
 	void StopEngineMusic() { m_engine.stop(); }
 
 	//================ Virtual public functions ===================
-	void Update(const float, const int);
-	void UpdateBreaks();
+	void Update(const float, const int, const Controls&);
+	void UpdateBreaks(const Controls&);
 	void CheckLap(const int);
 	void UpdateAnimation(const float time) override;
 
@@ -52,9 +53,9 @@ protected:
 
 	//================ Protected functions =========================
 	void HandleLock(const float);
-	virtual void UpdateSpeed(const float);
+	virtual void UpdateSpeed(const float, const Controls&);
 	void UpdateLocation(const float);
-	void UpdateDirection(const float);
+	void UpdateDirection(const float, const Controls&);
 	void UpdateAcceleration();
 	void UpdateSpecialSituations();
 
@@ -63,12 +64,12 @@ protected:
 	bool m_is_lock, m_is_pressed, m_is_spin, m_is_smaller, m_soundOn;
 	float m_angle, m_force, m_acceleration, m_smaller_time, m_finish_line
 		, m_cof; // coefficient of friction
-    
+
 	sf::Clock m_playerClock,m_objClock;
-    sf::Vector2f m_last_pos;
+    Vec2 m_last_pos;
 	sf::Time m_timepasses;
 	sf::Music m_engine;
-	sf::Sound m_backSound;
+	std::optional<sf::Sound> m_backSound;
 
 	Animation m_animation;
 

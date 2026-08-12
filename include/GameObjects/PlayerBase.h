@@ -9,7 +9,6 @@ class PlayerBase : public GameObj {
 
 public:
 	//============================= Constructor ===============================
-	PlayerBase() : m_lap(0), m_start_move(false) {};
 	PlayerBase
 	(const sf::Texture& t, const sf::Vector2f& loc, const sf::Vector2f &pos)
 		:GameObj::GameObj(t, loc, pos), m_start_move(false),m_last_location(),
@@ -26,7 +25,7 @@ public:
 
 protected:
 	// protected members
-	sf::Vector2f m_last_location;
+	Vec2 m_last_location;
     int m_lap;
 
 private:

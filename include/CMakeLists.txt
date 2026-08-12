@@ -1,5 +1,7 @@
 ﻿target_include_directories (test_mario_kart PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 
+add_subdirectory(Domain)
+add_subdirectory(Infrastructure)
 add_subdirectory(GameObjects)
 add_subdirectory(GameTools)
 add_subdirectory(Machine)

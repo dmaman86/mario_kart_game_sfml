@@ -9,14 +9,14 @@ const auto ANIMATION_TIME = 0.1f;
 //========================== Constructor / Destructor =========================
 Player::Player(const sf::Vector2f &loc, const sf::Vector2f& pos
 		        ,const std::string& sprite, bool sound) :
-	m_animation(Pictures::instance().getDriveAnimationData(sprite), m_sprite, ANIMATION_TIME,
+	m_animation(Pictures::instance().getDriveAnimationData(sprite), this->sprite(), ANIMATION_TIME,
 		false, DRIVER_SIDE_LEN),
 	PlayerBase::PlayerBase(Pictures::instance().getTexture(sprite), loc, pos),
 	m_angle(0.0),
 	m_force(0),
 	m_acceleration(0),
 	m_is_lock(0),
-	m_last_pos(0, 0),
+	m_last_pos{},
 	m_cof(1),
 	m_is_spin(false),
 	m_is_smaller(false),
@@ -26,33 +26,24 @@ Player::Player(const sf::Vector2f &loc, const sf::Vector2f& pos
 	m_is_pressed(false),
 	m_finish_line(false)
 {
-    m_sprite.setTexture(Pictures::instance().getTexture(Pictures::drivers));
-	m_sprite.setOrigin(float(m_sprite.getTextureRect().width / 2),
-		float(m_sprite.getTextureRect().height / 2));
-	m_sprite.scale(STANDART_SCALE);
-	m_backSound = sf::Sound(Sounds::instance().getSoundBuffer(Sounds::pipe));
+    this->sprite().setTexture(Pictures::instance().getTexture(Pictures::drivers));
+	this->sprite().setOrigin({float(this->sprite().getTextureRect().size.x / 2),
+		float(this->sprite().getTextureRect().size.y / 2)});
+	this->sprite().scale(STANDART_SCALE);
+	m_backSound.emplace(Sounds::instance().getSoundBuffer(Sounds::pipe));
 
-	m_engine.openFromFile(Sounds::engine);
-	m_engine.setLoop(true);
+	(void)m_engine.openFromFile(Sounds::engine);
+	m_engine.setLooping(true);
 	m_engine.setVolume(0);
 	m_engine.play();
 
 	m_objClock.restart();
 }
-//=============================================================================
-Player::Player(): m_animation(m_sprite),
-	PlayerBase::PlayerBase(),
-	m_angle(0.0),m_force(0),m_acceleration(0),m_is_lock(0),m_last_pos(0, 0),
-	m_cof(1),m_is_spin(false),m_is_smaller(false),
-	m_smaller_time(0.f),m_soundOn() ,m_last_pos_score(0),m_is_pressed(false),
-	m_finish_line(false)
-{
-}
 
 //============================ Public functions ===============================
-void Player::Update(const float deltatime, const int fs)
+void Player::Update(const float deltatime, const int fs, const Controls& controls)
 {
-	UpdateSpeed(deltatime);
+	UpdateSpeed(deltatime, controls);
 	setLastScorePos(fs);
 	UpdateLocation(deltatime);
 	if (m_soundOn && m_force != 0)
@@ -60,9 +51,9 @@ void Player::Update(const float deltatime, const int fs)
 }
 
 //=============================================================================
-void Player::UpdateBreaks()
+void Player::UpdateBreaks(const Controls& controls)
 {
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
+	if (controls.down) {
 		this->m_force -= BRAKES;
 	}
 }
@@ -90,8 +81,8 @@ void Player::DriveBack()
 {
 	if (!m_is_lock) {
 		m_last_pos = m_location;
-		if (m_soundOn)
-			m_backSound.play();
+		if (m_soundOn && m_backSound)
+			m_backSound->play();
 	}
 	m_is_lock = true;
 }
@@ -112,7 +103,7 @@ void Player::DriveSmaller()
 	{
 		m_is_smaller = true;
 		m_smaller_time = m_objClock.getElapsedTime().asSeconds();
-		this->m_sprite.setScale(m_sprite.getScale() / 2.f);
+		sprite().setScale(sprite().getScale() / 2.f);
 	}
 }
 
@@ -127,7 +118,7 @@ void Player::setAngle(const float agl) {
 //=============================================================================
 void Player::HandleLock(const float dt)
 {
-	if (calcLength(m_location, m_last_pos) >= TWO_F)
+	if (length(m_location, m_last_pos) >= TWO_F)
 	{
 		m_is_lock = false;
 		m_force = 0.f;
@@ -142,12 +133,12 @@ void Player::HandleLock(const float dt)
 	}
 }
 //=============================================================================
-void Player::UpdateSpeed(const float delta) 
+void Player::UpdateSpeed(const float delta, const Controls& controls)
 {
 	UpdateSpecialSituations();
 	if (!m_is_lock) {
 		UpdateAcceleration();
-		UpdateDirection(delta);
+		UpdateDirection(delta, controls);
 	}
 	else if (!m_is_spin)
 		HandleLock(delta);
@@ -169,11 +160,11 @@ void Player::UpdateLocation(const float delta)
 
 //=============================================================================
 // Update the player by pressing the arrows
-void Player::UpdateDirection(const float delta)
+void Player::UpdateDirection(const float delta, const Controls& controls)
 {
 	auto s = m_force;
-	// up 
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
+	// up
+	if (controls.up)
 	{
 		s += m_acceleration * delta;
 		m_force = s;
@@ -184,7 +175,7 @@ void Player::UpdateDirection(const float delta)
 		(s <= 0) ? m_force = 0 : m_force = s;
 	}
 
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
+	if (controls.left) {
 		if (this->getSpeed() > 0) {
 			this->setAngle(this->getAngle() + THREE_F);
 			if (!m_is_pressed) {
@@ -192,14 +183,14 @@ void Player::UpdateDirection(const float delta)
 				m_playerClock.restart();
 			}
 		}
-		if (m_sprite.getScale().x > 0)
+		if (sprite().getScale().x > 0)
 			m_animation.setIndex(0);
-		if (m_sprite.getScale().x >= 0)
-			m_sprite.setScale(-1.f * m_sprite.getScale().x,
-							  m_sprite.getScale().y);
+		if (sprite().getScale().x >= 0)
+			sprite().setScale({-1.f * sprite().getScale().x,
+							  sprite().getScale().y});
 	}
 
-	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+	else if (controls.right)
 	{
 		if (this->getSpeed() > 0) {
 			this->setAngle(this->getAngle() - THREE_F);
@@ -208,9 +199,9 @@ void Player::UpdateDirection(const float delta)
 				m_playerClock.restart();
 			}
 		}
-		if (m_sprite.getScale().x < 0)
+		if (sprite().getScale().x < 0)
 			m_animation.setIndex(0);
-		m_sprite.setScale(abs(m_sprite.getScale().x), m_sprite.getScale().y);
+		sprite().setScale({std::abs(sprite().getScale().x), sprite().getScale().y});
 	}
 	else {
 		this->m_is_pressed = false;
@@ -236,7 +227,7 @@ void Player::UpdateSpecialSituations()
 						m_smaller_time + THREE_F)
 	{
 		m_is_smaller = false;
-		this->m_sprite.setScale(m_sprite.getScale() * TWO_F);
+		sprite().setScale(sprite().getScale() * TWO_F);
 	}
 
 	if (m_is_spin && m_playerClock.getElapsedTime().asSeconds() 

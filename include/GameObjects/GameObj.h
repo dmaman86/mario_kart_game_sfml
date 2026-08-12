@@ -1,55 +1,47 @@
 #pragma once
-#include <SFML/Audio.hpp>
-#include <SFML/Graphics.hpp>
-#include <SFML/Graphics/RectangleShape.hpp>
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Drawable.hpp>
-#include <SFML/Graphics/Transformable.hpp>
 #include "Object.h"
+#include "GameObjEntity.h"
+#include "RenderComponent.h"
 #include "MacrosGameObj.h"
 
 /*
-	GameObj : The basis of all objects in the game
+	GameObj : The basis of all objects in the game. Combines the pure
+	GameObjEntity (Domain: location, active/in-angle flags) with a
+	RenderComponent (Infrastructure: sprite, sound) - the SFML-aware part
+	lives only here and in RenderComponent, never in GameObjEntity.
 */
-class GameObj : public Object, public sf::Drawable, public sf::Transformable {
+class GameObj : public Object, public GameObjEntity {
 
 public:
 
 	//================ Constructor / Destructor ==================
-	GameObj();
 	GameObj(const sf::Texture& tex, const sf::Vector2f&, const sf::Vector2f&);
 	virtual ~GameObj() = default;
-	
+
 	//================= Public functions =========================
 	const bool collisionWith(const GameObj& b)const;
-	void playSound() { this->m_sound.play(); }
+	void draw(sf::RenderTarget& target) const;
+	void playSound() { m_render.playSound(); }
 	virtual void UpdateAnimation(const float) {};
 
 	//================= get & set functions ======================
-	void setScale(float x, float y) { m_sprite.setScale(x, y); }
-	void setPosition(const sf::Vector2f& pos) { m_sprite.setPosition(pos); }
-	void setInAngle(bool b) { m_is_in_angle = b; }
-	const bool getIsInAngle()const { return m_is_in_angle; }
-	const sf::Vector2f getLocation()const { return m_location; }
-	void setLocation(const float x, const float y);
-    void setLocation(const sf::Vector2f&  loc){ m_location = loc; }
-	const bool getIsActive()const {return m_is_active;}
-    void setIsActive(bool boo){m_is_active = boo;}
-    const sf::Sprite& getSprite()const{return m_sprite;};
+	void setScale(const sf::Vector2f& scale) { m_render.sprite().setScale(scale); }
+	void setPosition(const sf::Vector2f& pos) { m_render.sprite().setPosition(pos); }
+	void setOpacity(float alpha01) { m_render.setOpacity(alpha01); }
+
+	using GameObjEntity::setLocation;
+	void setLocation(const float x, const float y) { GameObjEntity::setLocation(Vec2{ x, y }); }
+
+    const sf::Sprite& getSprite()const{return m_render.sprite();};
 
 protected:
 
+	// protected functions - direct sprite access for subclasses that need
+	// to configure texture rect / origin / relative scale at construction
+	sf::Sprite& sprite() { return m_render.sprite(); }
+	void setSound(const sf::SoundBuffer& buf) { m_render.setSound(buf); }
+
 	// protected members
-	sf::Sprite m_sprite;
-	sf::Vector2f m_location;
-	bool m_is_in_angle;
-	bool m_is_active;
-	sf::Sound m_sound;
-
-private:
-
-	//================= Private functions =========================
-	void draw(sf::RenderTarget& target, sf::RenderStates states) const;
+	RenderComponent m_render;
 
 };// end GameObj
-

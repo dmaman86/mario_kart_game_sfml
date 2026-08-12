@@ -9,11 +9,10 @@ class PlayerOnline : public PlayerBase {
 
 public:
 	// Constructor
-	PlayerOnline() {};
 	PlayerOnline(const std::string & ,const sf::Vector2f&, const sf::Vector2f&);
 	
 	// public get function
-	const sf::Vector2f getLastLocation()const { return m_last_location; }
+	const Vec2 getLastLocation()const { return m_last_location; }
 
 }; // end PlayerOnline
 

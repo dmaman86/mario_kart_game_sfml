@@ -12,16 +12,16 @@ const auto ANIMATION_TIME = 0.2f;
 Coin::Coin() :
 	StaticObject(Pictures::instance().getTexture(Pictures::misc))
 	,m_animation(Pictures::instance().getCoinAnim(),
-                 m_sprite,
+                 sprite(),
                  ANIMATION_TIME,
                  true,
                  (unsigned int)(Pictures::instance().getCoinAnim().size()))
 {
-	m_sprite.setTextureRect(COIN_RECT);
-	m_sprite.setOrigin(float(m_sprite.getTextureRect().width / 2),
-		float(m_sprite.getTextureRect().height / 2));
+	sprite().setTextureRect(COIN_RECT);
+	sprite().setOrigin({float(sprite().getTextureRect().size.x / 2),
+		float(sprite().getTextureRect().size.y / 2)});
 
-	m_sound = sf::Sound(Sounds::instance().getSoundBuffer(Sounds::coin));
+	setSound(Sounds::instance().getSoundBuffer(Sounds::coin));
 
 	++m_num_coins;
 }

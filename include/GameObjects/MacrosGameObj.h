@@ -2,11 +2,11 @@
 
 #include <SFML/Graphics.hpp>
 
-const sf::Rect BANANA_RECT(0, 130, 20, 15);
-const sf::Rect COIN_RECT(5, 160, 15, 25);
-const sf::Rect PIPE_RECT(0, 53, 27, 33);
-const sf::Rect DRIVER_RECT(0, 0, 33, 33);
-const sf::Rect MUSHROOM_RECT(131, 147, 20, 20);
+const sf::IntRect BANANA_RECT({0, 130}, {20, 15});
+const sf::IntRect COIN_RECT({5, 160}, {15, 25});
+const sf::IntRect PIPE_RECT({0, 53}, {27, 33});
+const sf::IntRect DRIVER_RECT({0, 0}, {33, 33});
+const sf::IntRect MUSHROOM_RECT({131, 147}, {20, 20});
 
 const sf::Vector2f STANDART_SCALE(3, 3);
 

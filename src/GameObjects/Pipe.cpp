@@ -5,7 +5,7 @@
 Pipe::Pipe(): 
 	StaticObject(Pictures::instance().getTexture(Pictures::misc)){
 
-	m_sprite.setTextureRect(PIPE_RECT);
-    m_sprite.setOrigin(float(m_sprite.getTextureRect().width/2),
-					   float(m_sprite.getTextureRect().height/2));
+	sprite().setTextureRect(PIPE_RECT);
+    sprite().setOrigin({float(sprite().getTextureRect().size.x/2),
+					   float(sprite().getTextureRect().size.y/2)});
 }
