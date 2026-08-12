@@ -5,7 +5,10 @@
 #include <future>
 #include <thread>
 #include <mutex>
-#include "mode7.h"
+#include <optional>
+#include "Mode7Renderer.h"
+#include "Minimap.h"
+#include "Camera.h"
 #include "Macros.h"
 #include "Player.h"
 #include "MarioKart.h"
@@ -14,7 +17,6 @@
 #include "Pipe.h"
 #include "User.h"
 #include "GameStatusBar.h"
-#include "Services.h"
 #include <thread>
 #include "SkyLine.h"
 #include "SpeedScreen.h"
@@ -46,7 +48,9 @@ protected:
     void startRaceScreen();
 	void finishRase(const bool);
     //================ Private members ==========================
-    Mode7 m_map;
+    std::optional<Mode7Renderer> m_map;
+    std::optional<Minimap> m_minimap;
+    sf::View m_minimapView;
 	Camera m_camera;
 	MarioKart::GameDataRef m_data;
     Player m_player;

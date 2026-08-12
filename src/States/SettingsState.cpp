@@ -1,12 +1,13 @@
 #include "SettingsState.h"
 #include "Pictures.h"
 #include "Fonts.h"
+#include "Macros.h"
 
-const size_t SIZE_SHAPE = 30;
+const size_t SIZE_SHAPE = 24;
 const size_t NORMAL_COLOR = 255;
 const size_t TRANSPARENT_COLOR = 120;
 
-const float POSITION_TITLE = 300.f;
+const float POSITION_TITLE = 240.f;
 const float POSITION_RECTANGLE = 50.f;
 
 const int RECT_LEFT = 0;
@@ -16,14 +17,22 @@ const int RECT_HEIGHT = 65;
 const float WINDOW_CENTER = 2.f;
 
 const size_t SIZE_TEXT = 50;
-const float POSITION_SOUND_TEXT = 100.f;
-const float POSITION_MUSIC_TEXT = 25.f;
+const float POSITION_SOUND_TEXT = 80.f;
+const float POSITION_MUSIC_TEXT = 20.f;
+
+// Fractions of the DimensionWindow design resolution, scaled to the actual
+// window size - adapts if the window is resized.
+static float relY(const sf::Vector2u& windowSize, float designY) { return windowSize.y * designY / DimensionWindow::HEIGHT; }
+static float relX(const sf::Vector2u& windowSize, float designX) { return windowSize.x * designX / DimensionWindow::WIDTH; }
 
 
 SettingsState::SettingsState(MarioKart::GameDataRef& data):
     m_data(data),
+    m_title(Pictures::instance().getTexture(Pictures::MenuButtons1)),
     m_shapeSound(SIZE_SHAPE),
     m_shapeMusic(SIZE_SHAPE),
+    m_messageMusic(Fonts::instance().getFont()),
+    m_messageSound(Fonts::instance().getFont()),
     StateOfMenu(data)
 {
     onSound = m_data->user.getIfSound();
@@ -31,59 +40,59 @@ SettingsState::SettingsState(MarioKart::GameDataRef& data):
 
 void SettingsState::Init()
 {
-    m_title.setTexture(Pictures::instance().getTexture(Pictures::MenuButtons1), false);//settings
-    m_title.setTextureRect(sf::Rect(RECT_LEFT, RECT_TOP, RECT_WIDTH, RECT_HEIGHT));
-    m_title.setPosition( m_windowSize.x / WINDOW_CENTER, (m_windowSize.y / WINDOW_CENTER) - POSITION_TITLE);
-    m_title.setOrigin(m_title.getLocalBounds().width / 2,
-        m_title.getLocalBounds().height / 2);
+    m_title.setTextureRect(sf::IntRect({RECT_LEFT, RECT_TOP}, {RECT_WIDTH, RECT_HEIGHT}));
+    m_title.setPosition({ m_windowSize.x / WINDOW_CENTER, (m_windowSize.y / WINDOW_CENTER) - relY(m_windowSize, POSITION_TITLE)});
+    m_title.setOrigin({m_title.getLocalBounds().size.x / 2,
+        m_title.getLocalBounds().size.y / 2});
 
 
     m_rectangle.setTexture(&Pictures::instance().getTexture(Pictures::rectangle));
-    m_rectangle.setPosition((m_windowSize.x / WINDOW_CENTER) - 300.f,
-                            (m_windowSize.y / WINDOW_CENTER) - 200.f);
+    sf::Vector2f rectSize(relX(m_windowSize, 480.f), relY(m_windowSize, 320.f));
+    m_rectangle.setPosition({(m_windowSize.x / WINDOW_CENTER) - rectSize.x / 2.f,
+                            (m_windowSize.y / WINDOW_CENTER) - rectSize.y / 2.f});
     m_rectangle.setFillColor(sf::Color(NORMAL_COLOR, NORMAL_COLOR, NORMAL_COLOR, TRANSPARENT_COLOR));
-    m_rectangle.setSize(sf::Vector2f(600, 400));
+    m_rectangle.setSize(rectSize);
 
     //shapeSound
     if(m_data->user.getIfSound())
         m_shapeSound.setFillColor(sf::Color::Green);
     else
         m_shapeSound.setFillColor(sf::Color::Red);
-    m_shapeSound.setOrigin(m_shapeSound.getLocalBounds().width / 2,
-                           m_shapeSound.getLocalBounds().height / 2);
-    m_shapeSound.setPosition(m_windowSize.x / 1.6f,
-                             (m_windowSize.y / WINDOW_CENTER) - POSITION_SOUND_TEXT);
+    m_shapeSound.setOrigin({m_shapeSound.getLocalBounds().size.x / 2,
+                           m_shapeSound.getLocalBounds().size.y / 2});
+    m_shapeSound.setPosition({m_windowSize.x / 1.6f,
+                             (m_windowSize.y / WINDOW_CENTER) - relY(m_windowSize, POSITION_SOUND_TEXT)});
 
     //shape Meusic
     if (m_data->user.getIfMusic())
         m_shapeMusic.setFillColor(sf::Color::Green);
     else
         m_shapeMusic.setFillColor(sf::Color::Red);
-    m_shapeMusic.setOrigin(m_shapeMusic.getLocalBounds().width / 2,
-                           m_shapeMusic.getLocalBounds().height / 2);
-    m_shapeMusic.setPosition(m_windowSize.x / 1.6f,
-                             (m_windowSize.y / WINDOW_CENTER) + POSITION_MUSIC_TEXT);
+    m_shapeMusic.setOrigin({m_shapeMusic.getLocalBounds().size.x / 2,
+                           m_shapeMusic.getLocalBounds().size.y / 2});
+    m_shapeMusic.setPosition({m_windowSize.x / 1.6f,
+                             (m_windowSize.y / WINDOW_CENTER) + relY(m_windowSize, POSITION_MUSIC_TEXT)});
 
     //msg Sound
     m_messageSound = createFont("SoundFX:", sf::Color::Black, SIZE_TEXT);
-    m_messageSound.setOrigin(m_messageSound.getLocalBounds().width / 2,
-                             m_messageSound.getLocalBounds().height / 2);
-    m_messageSound.setPosition(sf::Vector2f((m_windowSize.x / 1.6f) - 250,
-                                            (m_windowSize.y / WINDOW_CENTER) - POSITION_SOUND_TEXT));
+    m_messageSound.setOrigin({m_messageSound.getLocalBounds().size.x / 2,
+                             m_messageSound.getLocalBounds().size.y / 2});
+    m_messageSound.setPosition(sf::Vector2f((m_windowSize.x / 1.6f) - relX(m_windowSize, 200.f),
+                                            (m_windowSize.y / WINDOW_CENTER) - relY(m_windowSize, POSITION_SOUND_TEXT)));
 
     //msg Music
     m_messageMusic = createFont("Music:", sf::Color::Black, SIZE_TEXT);
-    m_messageMusic.setOrigin(m_messageMusic.getLocalBounds().width / 2,
-                             m_messageMusic.getLocalBounds().height / 2);
-    m_messageMusic.setPosition(sf::Vector2f((m_windowSize.x / 1.6f) - 250,
-                                            (m_windowSize.y / WINDOW_CENTER) + POSITION_MUSIC_TEXT));
+    m_messageMusic.setOrigin({m_messageMusic.getLocalBounds().size.x / 2,
+                             m_messageMusic.getLocalBounds().size.y / 2});
+    m_messageMusic.setPosition(sf::Vector2f((m_windowSize.x / 1.6f) - relX(m_windowSize, 200.f),
+                                            (m_windowSize.y / WINDOW_CENTER) + relY(m_windowSize, POSITION_MUSIC_TEXT)));
 }
 
 void SettingsState::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type) {
+    if (event.is<sf::Event::MouseButtonPressed>()) {
         auto location = m_data->window->mapPixelToCoords(
-                { event.mouseButton.x, event.mouseButton.y });
+                event.getIf<sf::Event::MouseButtonPressed>()->position);
         if(onSound)
         m_click.play();
         if (m_back->validGlobalBound(location)) {
@@ -153,8 +162,7 @@ void SettingsState::setColorShape(sf::CircleShape &circle)
 
 sf::Text SettingsState::createFont(const std::string& str, const sf::Color& color, const int size)
 {
-    sf::Text text;
-    text.setFont(Fonts::instance().getFont());
+    sf::Text text(Fonts::instance().getFont());
     text.setString(str);
     text.setFillColor(color);
     text.setCharacterSize(size);

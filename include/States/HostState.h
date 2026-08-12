@@ -15,6 +15,7 @@
 #include "Macros.h"
 #include "User.h"
 #include "Button.h"
+#include "Fonts.h"
 #include "CoinRace.h"
 #include "TimeRace.h"
 #include "DriftKingRace.h"
@@ -46,7 +47,7 @@ private:
         std::string map_name;
         sf::RectangleShape m_rect;
         sf::Texture tex;
-        sf::Text map_name_tex;
+        sf::Text map_name_tex{ Fonts::instance().getFont() };
         bool selected;
     };
     using Maps = std::map<MapNames, std::shared_ptr<Map>>;
@@ -59,26 +60,21 @@ private:
     std::shared_ptr<Button> m_back;
     sf::Text m_title;
     sf::Text m_createGame;
-    sf::Text m_error;
-    sf::Text m_back_state;
     sf::Vector2u m_windowSize;
     std::string m_type_info;
 
     bool m_validConnection;
     bool m_selected;
     bool m_nextState;
-    bool m_createRoom;
     bool m_pressEnter;
-    bool m_errorShow;
     float m_effectTime;
 
     // private functions
     void initTitlesTexts();
-    void initErrorsTexts();
     void createMaps();
     void initTexture(sf::Texture&, const std::string&);
-    void initRectangleShape(sf::RectangleShape&, sf::Texture&, size_t);
-    void initText(sf::Text&, size_t, const sf::RectangleShape&);
+    void initRectangleShape(sf::RectangleShape&, sf::Texture&, float x);
+    void initText(sf::Text&, float boxCenterX, const sf::RectangleShape&);
     void resetOutLineColor(MapNames);
     void initOptionsOffline();
 };

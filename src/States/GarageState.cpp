@@ -5,6 +5,8 @@
 
 GarageState::GarageState(MarioKart::GameDataRef& data): m_data(data),
                                                         StateOfMenu(data),
+                                                        m_numberCoins(Fonts::instance().getFontMario()),
+                                                        m_title(Fonts::instance().getFontMario()),
                                                         m_selectCar()
 {
     m_soundOn = m_data->user.getIfSound();
@@ -30,12 +32,12 @@ void GarageState::Init()
 //=============================================================
 void GarageState::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type)
+    if (event.is<sf::Event::MouseButtonPressed>())
     {
         if(m_soundOn)
         m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseButton.x, event.mouseButton.y });
+            event.getIf<sf::Event::MouseButtonPressed>()->position);
 
         for(auto it = m_buttons.begin(); it != m_buttons.end(); it++)
         {
@@ -49,7 +51,7 @@ void GarageState::HandleEvent(const sf::Event& event)
 
         updateColors(location);
     }
-    if (event.type == sf::Event::TextEntered)
+    if (event.is<sf::Event::TextEntered>())
     {
         // if press on drivers
         if (m_msg[0].second)
@@ -74,6 +76,8 @@ void GarageState::Update(const float )
             case Options::Back:
                 if(it->second->getIfSelected())
                     it->second->initCallback();
+                break;
+            default:
                 break;
         }
     }
@@ -124,35 +128,35 @@ void GarageState::initVectorSprites()
 {
 
     int i = -5;
-    m_drivers.emplace(std::make_pair(Pictures::BowserDriver, driver(true, (Pictures::drivers), sf::Text("1000", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::BowserDriver, driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1000"))));
     m_drivers.at(Pictures::BowserDriver).sprite.setTextureInRect(PositionDrivers::bowser);
     initDriver(m_drivers.at(Pictures::BowserDriver), i+=5);
 
-    m_drivers.emplace(std::make_pair(Pictures::DKDriver, driver(true, (Pictures::drivers), sf::Text("1200", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::DKDriver, driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1200"))));
     m_drivers.at(Pictures::DKDriver).sprite.setTextureInRect(PositionDrivers::dk);
     initDriver(m_drivers.at(Pictures::DKDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::MarioDriver,  driver(true, (Pictures::drivers), sf::Text("1300", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::MarioDriver,  driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1300"))));
     m_drivers.at(Pictures::MarioDriver).sprite.setTextureInRect(PositionDrivers::mario);
     initDriver(m_drivers.at(Pictures::MarioDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::KoopaDriver,  driver(true, (Pictures::drivers), sf::Text("1400", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::KoopaDriver,  driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1400"))));
     m_drivers.at(Pictures::KoopaDriver).sprite.setTextureInRect(PositionDrivers::koopa);
     initDriver(m_drivers.at(Pictures::KoopaDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::LuigiDriver,  driver(true, (Pictures::drivers), sf::Text("1500", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::LuigiDriver,  driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1500"))));
     m_drivers.at(Pictures::LuigiDriver).sprite.setTextureInRect(PositionDrivers::luigi);
     initDriver(m_drivers.at(Pictures::LuigiDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::PeachDriver,  driver(true, (Pictures::drivers), sf::Text("1600", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::PeachDriver,  driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1600"))));
     m_drivers.at(Pictures::PeachDriver).sprite.setTextureInRect(PositionDrivers::peach);
     initDriver(m_drivers.at(Pictures::PeachDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::ToadDriver,   driver(true, (Pictures::drivers), sf::Text("1700", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::ToadDriver,   driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1700"))));
     m_drivers.at(Pictures::ToadDriver).sprite.setTextureInRect(PositionDrivers::toad);
     initDriver(m_drivers.at(Pictures::ToadDriver), i += 5);
 
-    m_drivers.emplace(std::make_pair(Pictures::YoshiDriver,  driver(true, (Pictures::drivers), sf::Text("1800", Fonts::instance().Fonts::getFontMario()))));
+    m_drivers.emplace(std::make_pair(Pictures::YoshiDriver,  driver(true, (Pictures::drivers), sf::Text(Fonts::instance().Fonts::getFontMario(), "1800"))));
     m_drivers.at(Pictures::YoshiDriver).sprite.setTextureInRect(PositionDrivers::yoshi);
     initDriver(m_drivers.at(Pictures::YoshiDriver), i += 5);
 
@@ -162,11 +166,14 @@ void GarageState::initVectorSprites()
 //=============================================================
 void GarageState::initDriver(driver& dr,const int i)
 {
+    auto windowSize = m_data->window->getSize();
+    float x = windowSize.x * (96.f + (float(i) * 24.f)) / DimensionWindow::WIDTH;
+
     dr.sprite.setInScale(3, 4);
-    dr.sprite.setInPosition(sf::Vector2f(120.f + (float(i) * 30.f), (dr.sprite.getWidth() / 2.f) + 150.f));
+    dr.sprite.setInPosition(sf::Vector2f(x, (dr.sprite.getWidth() / 2.f) + windowSize.y * 120.f / DimensionWindow::HEIGHT));
 
     dr.price.setFillColor(sf::Color::Blue);
-    dr.price.setPosition(sf::Vector2f(120.f + (float(i) * 30.f), (dr.sprite.getWidth() / 2.f) + 300.f));
+    dr.price.setPosition({x, (dr.sprite.getWidth() / 2.f) + windowSize.y * 240.f / DimensionWindow::HEIGHT});
 
 }
 //=============================================================
@@ -184,34 +191,34 @@ void GarageState::blockingMyPlayers()
 //=============================================================
 void GarageState::createText(const sf::Vector2u windowSize)
 {
-    m_msg.emplace_back(std::pair(sf::Text("Press Enter if you want to buy", Fonts::instance().Fonts::getFontMario(), SIZETEXT), false));
+    m_msg.emplace_back(std::pair(sf::Text(Fonts::instance().Fonts::getFontMario(), "Press Enter if you want to buy", SIZETEXT), false));
     m_msg.back().first.setFillColor(sf::Color::Blue);
-    m_msg.emplace_back(std::pair(sf::Text("The car was successfully purchased", Fonts::instance().Fonts::getFontMario(), SIZETEXT), false));
+    m_msg.emplace_back(std::pair(sf::Text(Fonts::instance().Fonts::getFontMario(), "The car was successfully purchased", SIZETEXT), false));
     m_msg.back().first.setFillColor(sf::Color::Green);
-    m_msg.emplace_back(std::pair(sf::Text("you do not have enough money", Fonts::instance().Fonts::getFontMario(), SIZETEXT), false));
+    m_msg.emplace_back(std::pair(sf::Text(Fonts::instance().Fonts::getFontMario(), "you do not have enough money", SIZETEXT), false));
     m_msg.back().first.setFillColor(sf::Color::Red);
-    m_msg.emplace_back(std::pair(sf::Text("your player", Fonts::instance().Fonts::getFontMario(), SIZETEXT), false));
+    m_msg.emplace_back(std::pair(sf::Text(Fonts::instance().Fonts::getFontMario(), "your player", SIZETEXT), false));
     m_msg.back().first.setFillColor(sf::Color::Cyan);
 
     for (auto& msg : m_msg)
     {
         msg.first.setOutlineThickness(5.f);
-        msg.first.setOrigin(msg.first.getLocalBounds().width / 2,
-            msg.first.getLocalBounds().height / 2.f);
-        msg.first.setPosition(DimensionWindow::WIDTH / 2.f, 500.f);
+        msg.first.setOrigin({msg.first.getLocalBounds().size.x / 2,
+            msg.first.getLocalBounds().size.y / 2.f});
+        msg.first.setPosition({windowSize.x / 2.f, windowSize.y * 400.f / DimensionWindow::HEIGHT});
 
     }
 
 
-    m_numberCoins = sf::Text("my coins:" + std::to_string(m_data->user.getCoins()), Fonts::instance().Fonts::getFontMario(),SIZETEXT);
-    m_numberCoins.setPosition(1000, 125);
+    m_numberCoins = sf::Text(Fonts::instance().Fonts::getFontMario(), "my coins:" + std::to_string(m_data->user.getCoins()), SIZETEXT);
+    m_numberCoins.setPosition({windowSize.x * 800.f / DimensionWindow::WIDTH, windowSize.y * 100.f / DimensionWindow::HEIGHT});
     m_numberCoins.setOutlineThickness(5.f);
 
 
-    m_title = sf::Text("Choose your player" , Fonts::instance().Fonts::getFontMario(), 100);
-    m_title.setPosition(DimensionWindow::WIDTH / 2, SIZETEXT);
-    m_title.setOrigin(m_title.getLocalBounds().width / 2,
-        m_title.getLocalBounds().height / 2.f);
+    m_title = sf::Text(Fonts::instance().Fonts::getFontMario(), "Choose your player", 100);
+    m_title.setPosition({windowSize.x / 2.f, float(SIZETEXT)});
+    m_title.setOrigin({m_title.getLocalBounds().size.x / 2,
+        m_title.getLocalBounds().size.y / 2.f});
     m_title.setOutlineThickness(5.f);
 }
 

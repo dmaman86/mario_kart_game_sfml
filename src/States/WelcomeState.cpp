@@ -2,13 +2,16 @@
 #include "Pictures.h"
 #include "MenuState.h"
 #include "Fonts.h"
+#include "Macros.h"
 
 WelcomeState::WelcomeState(MarioKart::GameDataRef data) :
     m_data(data),
+    m_background(Pictures::instance().getTexture(Pictures::menuBackground)),
+    m_logoMario(Pictures::instance().getTexture(Pictures::marioLogo)),
+    m_text(Fonts::instance().getFont()),
     m_nextState(false),
     m_showText(true),
-    mTextEffectTime(0.0f),
-    m_background()
+    mTextEffectTime(0.0f)
 {
 }
 
@@ -21,34 +24,32 @@ void WelcomeState::Init()
     textureSize = Pictures::instance().getTexture(Pictures::menuBackground).getSize();
 
     //the the background
-	m_background.setTexture(Pictures::instance().getTexture(Pictures::menuBackground));
-    m_background.setScale((float)windowSize.x / textureSize.x,
-                               (float)windowSize.y / textureSize.y);
+    m_background.setScale({(float)windowSize.x / textureSize.x,
+                               (float)windowSize.y / textureSize.y});
 
 
     //set the text
-    m_text = sf::Text("Press enter to continue", Fonts::instance().getFont(), 35);
+    m_text = sf::Text(Fonts::instance().getFont(), "Press enter to continue", 35);
     m_text.setFillColor(sf::Color(76, 0, 153));
-    m_text.setOrigin(m_text.getLocalBounds().width / 2,
-                     m_text.getLocalBounds().height / 2);
+    m_text.setOrigin({m_text.getLocalBounds().size.x / 2,
+                     m_text.getLocalBounds().size.y / 2});
     m_text.setPosition(sf::Vector2f(float(windowSize.x) * 0.5f,
-                                   (float(windowSize.y / 2.f)) + 300.f));
+                                   (float(windowSize.y / 2.f)) + windowSize.y * 240.f / DimensionWindow::HEIGHT));
     m_text.setOutlineColor(sf::Color::White);
     m_text.setOutlineThickness(5.f);
 
 
     //set the logo
-    m_logoMario.setTexture(Pictures::instance().getTexture(Pictures::marioLogo));
-    m_logoMario.setOrigin(m_logoMario.getGlobalBounds().width / 2,
-                          m_logoMario.getGlobalBounds().height / 2);
-    m_logoMario.setPosition(sf::Vector2f(float(windowSize.x /2), float(windowSize.y /2) - 100.f) );
+    m_logoMario.setOrigin({m_logoMario.getGlobalBounds().size.x / 2,
+                          m_logoMario.getGlobalBounds().size.y / 2});
+    m_logoMario.setPosition(sf::Vector2f(float(windowSize.x /2), float(windowSize.y /2) - windowSize.y * 80.f / DimensionWindow::HEIGHT) );
 }
 
 //take handle event
 //=============================================================
 void WelcomeState::HandleEvent(const sf::Event&)
 {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter))
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
         m_nextState = true;
 }
 

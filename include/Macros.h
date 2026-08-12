@@ -6,8 +6,8 @@
 
 namespace DimensionWindow
 {
-    const int WIDTH = 1440;
-    const int HEIGHT = 810;
+    const int WIDTH = 1152;
+    const int HEIGHT = 648;
 }
 
 // dimension game
@@ -47,42 +47,42 @@ namespace SpecialKeyboard
 
 namespace PositionButtons
 {
-    const sf::IntRect letPlay(0, 250, 414, 64);
-    const sf::IntRect settings( 0, 717, 360, 65);
-    const sf::IntRect about( 0, 640, 255, 60);
-    const sf::IntRect help( 0, 330, 187, 62);
-    const sf::IntRect online( 0, 0, 265, 55);
-    const sf::IntRect carer( 0, 485, 265, 70);
-    const sf::IntRect logo( 0, 410, 250, 63);
-    const sf::IntRect back( 0, 563, 180, 63);
-    const sf::IntRect newGame( 0, 75, 405, 66);
-    const sf::IntRect loadGame( 0, 160, 428, 67);
-    const sf::IntRect save( 500, 0, 212, 54);
-    const sf::IntRect createGame( 500, 155, 600, 60);
-    const sf::IntRect joinGame( 500, 238, 600, 60);
-    const sf::IntRect carerTitle( 0, 485, 270, 60);
-    const sf::IntRect timeRace( 0, 875, 453, 60);
-    const sf::IntRect collectionCoinsRace( 0, 955, 562, 57);
-    const sf::IntRect dkRace( 0, 795, 522, 66);
-    const sf::IntRect garage( 520, 80, 280, 62);
+    const sf::IntRect letPlay({0, 250}, {414, 64});
+    const sf::IntRect settings({0, 717}, {360, 65});
+    const sf::IntRect about({0, 640}, {255, 60});
+    const sf::IntRect help({0, 330}, {187, 62});
+    const sf::IntRect online({0, 0}, {265, 55});
+    const sf::IntRect carer({0, 485}, {265, 70});
+    const sf::IntRect logo({0, 410}, {250, 63});
+    const sf::IntRect back({0, 563}, {180, 63});
+    const sf::IntRect newGame({0, 75}, {405, 66});
+    const sf::IntRect loadGame({0, 160}, {428, 67});
+    const sf::IntRect save({500, 0}, {212, 54});
+    const sf::IntRect createGame({500, 155}, {600, 60});
+    const sf::IntRect joinGame({500, 238}, {600, 60});
+    const sf::IntRect carerTitle({0, 485}, {270, 60});
+    const sf::IntRect timeRace({0, 875}, {453, 60});
+    const sf::IntRect collectionCoinsRace({0, 955}, {562, 57});
+    const sf::IntRect dkRace({0, 795}, {522, 66});
+    const sf::IntRect garage({520, 80}, {280, 62});
 }
 
 namespace PositionDrive
 {
-    const sf::IntRect start(62, 0, 33, 30);
-    const sf::IntRect select( 95, 0, 33, 30);
+    const sf::IntRect start({62, 0}, {33, 30});
+    const sf::IntRect select({95, 0}, {33, 30});
 }
 
 namespace PositionDrivers
 {
-    const sf::IntRect bowser( 360, 5, 33, 33);
-    const sf::IntRect dk( 360, 45, 33, 33);
-    const sf::IntRect mario( 360, 80, 33, 33);
-    const sf::IntRect koopa( 360, 115, 33, 33);
-    const sf::IntRect luigi( 360, 150, 33, 33);
-    const sf::IntRect peach( 360, 190, 33, 33);
-    const sf::IntRect toad( 360, 225, 33, 33);
-    const sf::IntRect yoshi( 360, 260, 33, 33);
+    const sf::IntRect bowser({360, 5}, {33, 33});
+    const sf::IntRect dk({360, 45}, {33, 33});
+    const sf::IntRect mario({360, 80}, {33, 33});
+    const sf::IntRect koopa({360, 115}, {33, 33});
+    const sf::IntRect luigi({360, 150}, {33, 33});
+    const sf::IntRect peach({360, 190}, {33, 33});
+    const sf::IntRect toad({360, 225}, {33, 33});
+    const sf::IntRect yoshi({360, 260}, {33, 33});
 }
 
 

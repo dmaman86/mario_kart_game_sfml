@@ -3,7 +3,7 @@
 #include <cmath>
 #include "CollisionHandling.h"
 #include "Utilities.h"
-#include "mode7.h"
+#include "KeyboardInput.h"
 #include "TraficLight.h"
 #include "StartCloud.h"
 #include "Sounds.h"
@@ -17,11 +17,13 @@ RaceStatesBase::RaceStatesBase(MarioKart::GameDataRef& data,const  std::string& 
     m_status(*data->window),
     m_player(sf::Vector2f(DimensionGame::WIDTH_G, (DimensionGame::HEIGHT_G * 2) - FIFTHY),
 		DEF_POS, m_data->user.getSprite(), m_data->user.getIfSound()),
-	m_view(sf::FloatRect(0.f, 0.f,DimensionGame::WIDTH_G * 2,DimensionGame::HEIGHT_G * 2)),
-	m_sky(map),m_speed_scr(),m_first(true), m_map_race(m_data->user.getMapGame())
+	m_background(Pictures::instance().getTexture(Pictures::menuBackground)),
+	m_game_boy(Pictures::instance().getTexture(Pictures::game_boy)),
+	m_view(sf::FloatRect({0.f, 0.f}, {DimensionGame::WIDTH_G * 2,DimensionGame::HEIGHT_G * 2})),
+	m_sky(map),m_speed_scr(),m_first(true), m_map_race(m_data->user.getMapGame()),
+	m_win_s(Sounds::instance().getSoundBuffer(Sounds::win)),
+	m_lose_s(Sounds::instance().getSoundBuffer(Sounds::lose))
 {
-	m_win_s = sf::Sound(Sounds::instance().getSoundBuffer(Sounds::win));
-	m_lose_s = sf::Sound(Sounds::instance().getSoundBuffer(Sounds::lose));
 }
 
 //========================= Init section ======================================
@@ -33,10 +35,10 @@ void RaceStatesBase::Init()
     m_player.setLastScorePos(m_board.getFloorScore
 		(int(m_player.getLocation().y), int(m_player.getLocation().x)));
     m_clock.restart();
-	m_view.setViewport(VIEW_RECT);
+	m_view.setViewport(sf::FloatRect({0.f, 0.f}, {1.f, 1.f}));
 
-    m_musicMap.openFromFile(Sounds::vanillaLakeMap);
-    m_musicMap.setLoop(true);
+    (void)m_musicMap.openFromFile(Sounds::vanillaLakeMap);
+    m_musicMap.setLooping(true);
     m_data->menuMusic.stop();
 
     startRaceScreen();
@@ -45,11 +47,17 @@ void RaceStatesBase::Init()
 //=============================================================================
 void RaceStatesBase::InitMap()
 {
-	m_camera.InitCamera(m_player.getLocation());
+	m_camera.InitCamera({m_player.getLocation().x, m_player.getLocation().y});
 	m_cameraY = HIGHT_Y;
-    m_map = Mode7(m_map_race, DimensionGame::WIDTH_G, DimensionGame::HEIGHT_G, m_player.getAngle(), FOV);
+    m_map.emplace(m_map_race, DimensionGame::WIDTH_G, DimensionGame::HEIGHT_G, m_player.getAngle(), FOV);
     m_board.fillMap(m_map_race);
 	m_board.fillObjectMap(m_map_race);
+
+	m_minimap.emplace(m_map->getMapImage(), Pictures::instance().getTexture(m_data->user.getSprite()));
+	auto mapImgSize = m_map->getMapImage().getSize();
+	m_minimapView = sf::View(sf::FloatRect({0.f, 0.f}, {float(mapImgSize.x), float(mapImgSize.y)}));
+	m_minimapView.setViewport(sf::FloatRect({0.03f, 0.03f}, {0.24f, 0.24f}));
+	m_minimapView.setRotation(sf::degrees(15.f));
 }
 
 //=============================================================================
@@ -60,9 +68,9 @@ void RaceStatesBase::InitPlayerLoc()
 	m_player.setFinishLine(locations[2][0]);
 
 	if(!m_data->user.getOnline() || (m_data->user.getOnline() && m_data->user.getIfHost()))
-		m_player.setLocation(sf::Vector2f(locations[0][0],locations[0][1]));
+		m_player.setLocation(Vec2{locations[0][0], locations[0][1]});
 	else if((m_data->user.getOnline() && !m_data->user.getIfHost()))
-		m_player.setLocation(sf::Vector2f(locations[1][0], locations[1][1]));
+		m_player.setLocation(Vec2{locations[1][0], locations[1][1]});
 }
 
 //=============================================================================
@@ -70,8 +78,8 @@ void RaceStatesBase::InitBackground()
 {
 	auto textureSize = Pictures::instance().getTexture(Pictures::menuBackground).getSize();
 	m_background.setTexture(Pictures::instance().getTexture(Pictures::menuBackground));
-	m_background.setScale((float)m_data->window->getSize().x / textureSize.x,
-		(float)m_data->window->getSize().y / textureSize.y);
+	m_background.setScale({(float)m_data->window->getSize().x / textureSize.x,
+		(float)m_data->window->getSize().y / textureSize.y});
 
 	m_game_boy.setTexture(Pictures::instance().getTexture(Pictures::game_boy));
 	m_game_boy.setScale(GAME_BOY_SCALE);
@@ -82,7 +90,7 @@ void RaceStatesBase::InitBackground()
 //============================== Handle Event ==================================
 void RaceStatesBase::HandleEvent(const sf::Event&)
 {
-    m_player.UpdateBreaks();
+    m_player.UpdateBreaks(pollKeyboardControls());
 }
 
 //================================= Update =====================================
@@ -103,16 +111,17 @@ void RaceStatesBase::Update(const float deltatime)
 //=============================================================================
 void RaceStatesBase::UpdateMap()
 {
-	m_camera.setCamera(m_player.getLocation(), m_player.getAngle(), m_cameraY);
-    m_map.setTheta(m_player.getAngle());
-    m_map.UpdateImg(m_board.getObjData(), m_camera);
+	m_camera.setCamera({m_player.getLocation().x, m_player.getLocation().y}, m_player.getAngle(), m_cameraY);
+    m_map->setTheta(m_player.getAngle());
+    m_map->UpdateImg(m_board.getObjData(), m_camera);
 }
 
 //=============================================================================
 void RaceStatesBase::UpdatePlayer(const float deltatime)
 {
-	m_player.Update(deltatime, 
-		m_board.getFloorScore(int(m_player.getLocation().y), int(m_player.getLocation().x)));
+	m_player.Update(deltatime,
+		m_board.getFloorScore(int(m_player.getLocation().y), int(m_player.getLocation().x)),
+		pollKeyboardControls());
 	m_player.CheckLap(m_board.getFloorScore(int(m_player.getLocation().y), int(m_player.getLocation().x)));
 	m_player.UpdateAnimation(deltatime);
 }
@@ -121,15 +130,18 @@ void RaceStatesBase::UpdatePlayer(const float deltatime)
 void RaceStatesBase::Draw()
 {
 	m_data->window->draw(m_background);
-	m_data->window->draw(m_game_boy);
 	auto v = m_data->window->getView();
 	m_data->window->setView(m_view);
-	m_data->window->draw(m_map.getSprite());
+	m_data->window->draw(m_map->getSprite());
 	m_data->window->draw(m_sky.getBack());
 	m_data->window->draw(m_sky.getFront());
 	drawStaticObjects();
 	m_speed_scr.Draw(*m_data->window, m_player.getSpeed(), m_player.getCoefficient());
-	m_data->window->draw(m_player);
+	m_player.draw(*m_data->window);
+
+	m_data->window->setView(m_minimapView);
+	m_minimap->draw(*m_data->window, m_player.getLocation());
+
 	m_data->window->setView(v);
 }
 
@@ -139,7 +151,7 @@ void RaceStatesBase::drawStaticObjects()
     for (auto& x : m_board.getObjData())
         if (x.second->getIsInAngle())
         {
-            m_data->window->draw(*x.second);
+            x.second->draw(*m_data->window);
             x.second->setInAngle(false);
         }
 }
@@ -197,8 +209,7 @@ void RaceStatesBase::finishRase(const bool w_or_l)
 	m_musicMap.stop();
 	m_data->user.updateInGame(false);
 	m_data->stateStack.RemoveState();
-	sf::Text txt;
-	txt.setFont(Fonts::instance().Fonts::getFontMario());
+	sf::Text txt(Fonts::instance().Fonts::getFontMario());
 	txt.setPosition(TEXT_FINISH_POS);
 	txt.setCharacterSize(TEXT_FINISH_SIZE);
 	txt.setFillColor(sf::Color::Red);
