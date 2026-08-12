@@ -44,12 +44,12 @@ void CareerState::Init()
 //=============================================================================
 void CareerState::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type)
+    if (event.is<sf::Event::MouseButtonPressed>())
     {
         if(m_soundOn)
         m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseButton.x, event.mouseButton.y });
+            event.getIf<sf::Event::MouseButtonPressed>()->position);
 
         for(auto it = m_buttons.begin(); it != m_buttons.end(); it++)
         {
@@ -62,10 +62,10 @@ void CareerState::HandleEvent(const sf::Event& event)
             }
         }
     }
-    if (sf::Event::MouseMoved == event.type)
+    if (event.is<sf::Event::MouseMoved>())
     {
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseMove.x, event.mouseMove.y });
+            event.getIf<sf::Event::MouseMoved>()->position);
 
         updateColors(location);
     }

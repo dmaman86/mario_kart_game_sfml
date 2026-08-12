@@ -21,6 +21,5 @@ public:
 private:
     // privates members
     MarioKart::GameDataRef m_data;
-    sf::Sprite m_keyboard;
 };
 

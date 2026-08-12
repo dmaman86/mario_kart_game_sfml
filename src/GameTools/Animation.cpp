@@ -44,9 +44,9 @@ void Animation::update(float delta, bool is_pressed) {
 void Animation::spin()
 {
     if(m_index == m_data.size()-1)
-        m_sprite.setScale(-PlayerDefinitions::SCALE_PLAYER, PlayerDefinitions::SCALE_PLAYER);
+        m_sprite.setScale({-float(PlayerDefinitions::SCALE_PLAYER), float(PlayerDefinitions::SCALE_PLAYER)});
     else if  (m_index == 0)
-        m_sprite.setScale(PlayerDefinitions::SCALE_PLAYER, PlayerDefinitions::SCALE_PLAYER);
+        m_sprite.setScale({float(PlayerDefinitions::SCALE_PLAYER), float(PlayerDefinitions::SCALE_PLAYER)});
     //check in witch side the sprite is and spin the the other side
     (m_sprite.getScale().x > 0 )? m_index+=2:m_index--;
 

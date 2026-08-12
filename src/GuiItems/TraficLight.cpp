@@ -6,16 +6,17 @@ const auto TRAFTTLIGHTSCALE = 7.f;
 const auto XPOSITION = 100.f;
 const auto YPOSITION = 100.f;
 
-TraficLight::TraficLight():m_animation(Pictures::instance().getTraffic(),
+TraficLight::TraficLight():
+	m_sprite(Pictures::instance().getTexture(Pictures::GameStartGui)),
+	m_animation(Pictures::instance().getTraffic(),
 	                                    m_sprite,
 	                                    ANIMATION_TIME,
 	                                    false,
-                                        (unsigned int)(Pictures::instance().getTraffic().size()))
+                                        (unsigned int)(Pictures::instance().getTraffic().size())),
+	m_sound(Sounds::instance().getSoundBuffer(Sounds::startGame))
 {
-    m_sprite.setTexture(Pictures::instance().getTexture(Pictures::GameStartGui));
-    m_sprite.setPosition(XPOSITION,YPOSITION);
-    m_sprite.scale(TRAFTTLIGHTSCALE,TRAFTTLIGHTSCALE);
-    m_sound = sf::Sound(Sounds::instance().getSoundBuffer(Sounds::startGame));
+    m_sprite.setPosition({XPOSITION,YPOSITION});
+    m_sprite.scale({TRAFTTLIGHTSCALE,TRAFTTLIGHTSCALE});
 }
 
 void TraficLight::draw(sf::RenderWindow & win)

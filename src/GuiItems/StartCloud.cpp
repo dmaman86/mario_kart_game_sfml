@@ -6,15 +6,16 @@ const auto CLOUDSCALE = 3.f;
 const auto XPOSITION = 650.f;
 const auto YPOSITION = 120.f;
 
-StartCloud::StartCloud(): m_animation(Pictures::instance().getCloud(),
+StartCloud::StartCloud():
+	m_sprite(Pictures::instance().getTexture(Pictures::GameStartGui)),
+	m_animation(Pictures::instance().getCloud(),
 	                                    m_sprite,
 	                                    ANIMATION_TIME,
 	                                    true,
                                         (unsigned int)(Pictures::instance().getCloud().size()))
 {
-    m_sprite.setTexture(Pictures::instance().getTexture(Pictures::GameStartGui));
-    m_sprite.setPosition(XPOSITION,YPOSITION);
-    m_sprite.scale(CLOUDSCALE,CLOUDSCALE);
+    m_sprite.setPosition({XPOSITION,YPOSITION});
+    m_sprite.scale({CLOUDSCALE,CLOUDSCALE});
 
 }
 

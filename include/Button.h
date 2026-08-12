@@ -38,7 +38,7 @@ public:
 
     void setInPosition(const sf::Vector2f &);
 
-    const sf::Vector2f &getInPosition();
+    sf::Vector2f getInPosition();
 
     void setInOrigin();
 

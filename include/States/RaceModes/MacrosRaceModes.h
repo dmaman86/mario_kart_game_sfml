@@ -8,7 +8,7 @@ const sf::Vector2f GAME_BOY_POS(150, 0);
 const sf::Vector2f GAME_BOY_SCALE(1.5, 1);
 const sf::Vector2f TEXT_FINISH_POS(500, 40);
 
-const sf::FloatRect VIEW_RECT(0.25f, 0.05f, 0.5f, 0.5f);
+const sf::FloatRect VIEW_RECT({0.25f, 0.05f}, {0.5f, 0.5f});
 
 const auto THOUSAND = 1000;
 const auto TEXT_FINISH_SIZE = 75u;

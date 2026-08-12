@@ -1,29 +1,24 @@
 #include "GetDataState.h"
 #include "Pictures.h"
 #include "Fonts.h"
-#include "ShowUsersDataBase.h"
-#include "HostState.h"
 #include "Sounds.h"
 #include <thread>
 #include <chrono>
 #include "RaceStatesBase.h"
-#include "HostState.h"
 #include "CareerMenu.h"
 
 GetDataState::GetDataState(MarioKart::GameDataRef& data): m_data( data ),
-                                                         m_background(),
+                                                         m_background(Pictures::instance().getTexture(Pictures::menuBackground)),
                                                          m_drivers(),
                                                          m_back(Pictures::MenuButtons1),
-                                                         m_playerText(),
+                                                         m_playerText(Fonts::instance().getFont()),
+                                                         m_title_get_name(Fonts::instance().getFont()),
+                                                         m_choose_drive(Fonts::instance().getFont()),
                                                          m_save_data(false),
                                                          m_send_data(false),
                                                          m_effectTime(0.0f),
-                                                         m_nextState(false),
                                                          m_save(Pictures::MenuButtons1),
-                                                         m_joinGame(Pictures::MenuButtons1),
-                                                         m_createGame(Pictures::MenuButtons1),
-                                                         m_errorShow(false),
-                                                         m_choose_drive()
+                                                         m_click(Sounds::instance().getSoundBuffer(Sounds::click))
 {
 
 }
@@ -34,74 +29,32 @@ void GetDataState::Init()
     windowSize = m_data->window->getSize();
     textureSize = Pictures::instance().getTexture(Pictures::menuBackground).getSize();
 
-    m_background.setTexture(Pictures::instance().getTexture(Pictures::menuBackground));
-    m_background.setScale((float)windowSize.x / textureSize.x,
-                          (float)windowSize.y / textureSize.y);
+    m_background.setScale({(float)windowSize.x / textureSize.x,
+                          (float)windowSize.y / textureSize.y});
 
     initTexts(windowSize);
 
     m_save.setTextureInRect(PositionButtons::save);
     m_save.setInOrigin();
     m_save.setInPosition(sf::Vector2f(float(windowSize.x) * 0.5f,
-                                      (float(windowSize.y / 2.f)) + 300.f));
-
-    m_createGame.setTextureInRect(PositionButtons::createGame);
-    m_createGame.setInOrigin();
-    m_createGame.setInPosition(sf::Vector2f((float(windowSize.x / 2.5f)) - 100.f,
-                                            (float(windowSize.y / 3.f)) + 100.f));
-    m_createGame.setCallback([this](){
-        m_data->user.setHost(true);
-        m_data->stateStack.AddState(StateStack::StateRef( new HostState(m_data)), false);
-    });
-
-    m_joinGame.setTextureInRect(PositionButtons::joinGame);
-    m_joinGame.setInOrigin();
-    m_joinGame.setInPosition(sf::Vector2f((float(windowSize.x) / m_createGame.getInPosition().x) + 1000.f,
-                                          (float(windowSize.y) / 3.f ) + 200.f));
-    m_joinGame.setCallback([this](){
-        m_data->stateStack.AddState(StateStack::StateRef( new ShowUsersDataBase(m_data)), false);
-    });
+                                      (float(windowSize.y / 2.f)) + windowSize.y * 240.f / DimensionWindow::HEIGHT));
 
     m_playerText.setFont(Fonts::instance().getFont());
     m_playerText.setCharacterSize(50);
     m_playerText.setFillColor(sf::Color::Red);
     centerOrigin(m_playerText);
-    m_playerText.setPosition(sf::Vector2f(float(windowSize.x) / 2.5f, (float(windowSize.y / 2.f)) + 100.f));
+    m_playerText.setPosition(sf::Vector2f(float(windowSize.x) / 2.5f, (float(windowSize.y / 2.f)) + windowSize.y * 80.f / DimensionWindow::HEIGHT));
 
     m_back.setCallback([this](){
-        m_data->user.setOnline(false);
         m_data->stateStack.RemoveState();
     });
-    if(m_data->user.getOnline())
-        initVectorSpritesOnline(windowSize);
-    else
-        initVectorSpritesOffline(windowSize);
+    initVectorSpritesOffline(windowSize);
 
     m_playerText.setString("_");
 
     m_click.setBuffer(Sounds::instance().getSoundBuffer(Sounds::click));
     setVolume();
     m_back.setTextureInRect(PositionButtons::back);
-}
-
-void GetDataState::initVectorSpritesOnline( const sf::Vector2u& windowSize )
-{
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::MarioDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::BowserDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::DKDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::KoopaDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::LuigiDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::PeachDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::ToadDriver));
-    m_drivers.emplace_back(std::make_shared<Button>(Pictures::YoshiDriver));
-
-    size_t i = 0;
-    for( auto it = m_drivers.begin(); it != m_drivers.end(); it++, i+=5 )
-    {
-        it->get()->setTextureInRect(PositionDrive::start);
-        it->get()->setInScale(5, 5);
-        it->get()->setInPosition(sf::Vector2f(float(120 + ( i * 30 )), float((windowSize.y / 2 ) - 200)));
-    }
 }
 
 void GetDataState::initVectorSpritesOffline(const sf::Vector2u & windowSize)
@@ -112,35 +65,31 @@ void GetDataState::initVectorSpritesOffline(const sf::Vector2u & windowSize)
         auto button = std::make_shared<Button>(m_data->user.getDrive(i));
         button->setTextureInRect(PositionDrive::start);
         button->setIntoScale(5, 5);
-        button->setInPosition(sf::Vector2f(float(120 + ( j * 30 )), float((windowSize.y / 2 ) - 200)));
+        button->setInPosition(sf::Vector2f(windowSize.x * float(96 + ( j * 24 )) / DimensionWindow::WIDTH,
+            float(windowSize.y / 2) - windowSize.y * 160.f / DimensionWindow::HEIGHT));
         m_drivers.emplace_back(button);
     }
 }
 
 void GetDataState::HandleEvent(const sf::Event & event)
 {
-    if (event.type == sf::Event::TextEntered)
+    if (event.is<sf::Event::TextEntered>())
     {
         // if get text from keyboard
-        if (event.text.unicode < SpecialKeyboard::MAX)
+        if (auto unicode = event.getIf<sf::Event::TextEntered>()->unicode; unicode < SpecialKeyboard::MAX)
         {
-            inputLogic(event.text.unicode);
+            inputLogic(int(unicode));
         }
     }
 
-    if(sf::Event::MouseButtonPressed == event.type)
+    if(event.is<sf::Event::MouseButtonPressed>())
     {
         m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-                { event.mouseButton.x, event.mouseButton.y });
+                event.getIf<sf::Event::MouseButtonPressed>()->position);
 
         if (auto res = m_back.validGlobalBound(location); res)
             m_back.updateIfSelected(res);
-
-        else if(auto resCre = m_createGame.validGlobalBound(location); resCre)
-            m_createGame.updateIfSelected(resCre);
-        else if(auto resJoi = m_joinGame.validGlobalBound(location); resJoi)
-            m_joinGame.updateIfSelected(resJoi);
         else
         {
             for(size_t i{0}; i < m_drivers.size(); i++)
@@ -156,7 +105,7 @@ void GetDataState::HandleEvent(const sf::Event & event)
             }
         }
     }
-    if(sf::Keyboard::isKeyPressed(sf::Keyboard::Enter))
+    if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
     {
         m_click.play();
         if(m_save_data)
@@ -197,30 +146,10 @@ void GetDataState::Update(const float dt)
     }
     if( m_send_data )
     {
-        if(m_data->user.getOnline())
-        {
-            if(m_createGame.getIfSelected())
-                m_createGame.initCallback();
-            else if(m_joinGame.getIfSelected())
-            {
-                m_data->user.setHost(false);
-                m_nextState = (m_data->user.getId().size() < 1 ) ?
-                                m_data->services.createUser(&m_data->user) :
-                                m_data->services.updateUser(&m_data->user);
-
-                if(!m_nextState)
-                    m_errorShow = true;
-                else
-                    m_joinGame.initCallback();
-            }
-        }
-        else
-            m_data->stateStack.AddState(StateStack::StateRef(new CareerMenu(m_data)), false);
+        m_data->stateStack.AddState(StateStack::StateRef(new CareerMenu(m_data)), false);
     }
     if (m_back.getIfSelected())
     {
-        if(m_data->user.getId().size() > 0)
-            m_data->services.deleteUser(&m_data->user);
         m_back.initCallback();
     }
 }
@@ -231,54 +160,35 @@ void GetDataState::Draw()
 
     window.draw(m_background);
     window.draw(m_back);
-    if(!m_errorShow)
+    if(!m_send_data)
     {
-        if(!m_send_data)
-        {
-            window.draw(m_choose_drive);
-            window.draw(m_title_get_name);
-            window.draw(m_playerText);
+        window.draw(m_choose_drive);
+        window.draw(m_title_get_name);
+        window.draw(m_playerText);
 
-            for( auto driver : m_drivers )
-                window.draw(*driver.get());
+        for( auto driver : m_drivers )
+            window.draw(*driver.get());
 
-            if(m_save_data)
-                window.draw(m_save);
-        }
-        else if( m_send_data && m_data->user.getOnline())
-        {
-            window.draw(m_createGame);
-            window.draw(m_joinGame);
-        }
+        if(m_save_data)
+            window.draw(m_save);
     }
-    else
-    {
-        window.draw(m_back);
-        window.draw(m_error);
-    }
-
 }
 
 void GetDataState::Resume()
 {
     m_send_data = false;
-    m_nextState = false;
     m_save_data = false;
     m_save.resetIfSelected();
-    m_joinGame.resetIfSelected();
-    m_createGame.resetIfSelected();
     m_back.resetIfSelected();
     setVolume();
-    if(m_data->user.getId().size() > 1)
-        m_data->services.deleteUser(&m_data->user);
 }
 
 // private functions
 void GetDataState::centerOrigin(sf::Text& text)
 {
     sf::FloatRect bounds = text.getLocalBounds();
-    text.setOrigin(std::floor(bounds.left + bounds.width / 2.f),
-                   std::floor(bounds.top + bounds.height / 2.f));
+    text.setOrigin({std::floor(bounds.position.x + bounds.size.x / 2.f),
+                   std::floor(bounds.position.y + bounds.size.y / 2.f)});
 }
 
 void GetDataState::inputLogic(int charTyped)
@@ -326,24 +236,19 @@ void GetDataState::initTexts(const sf::Vector2u& windowSize)
     initText(m_title_get_name, "Please enter your name",
              sf::Color(76, 0, 153));
     m_title_get_name.setPosition(sf::Vector2f(float(windowSize.x / (unsigned)2.5),
-                                              float((windowSize.y / 2u) + (unsigned)20)));
-
-    initText(m_error, "Error to connect with server", sf::Color::Red);
-    m_error.setPosition(sf::Vector2f(float(windowSize.x / 2),
-                                     float(windowSize.y / 2)));
+                                              float(windowSize.y / 2u) + windowSize.y * 16.f / DimensionWindow::HEIGHT));
 
     initText(m_choose_drive, "Select Drive", sf::Color(76, 0, 153));
     m_choose_drive.setPosition(sf::Vector2f(windowSize.x / 2.f,
-                                            (windowSize.y / 2.f) - 300));
+                                            (windowSize.y / 2.f) - windowSize.y * 240.f / DimensionWindow::HEIGHT));
 }
 
 void GetDataState::initText(sf::Text & text, const std::string& name_text, const sf::Color& color)
 {
-    text.setFont(Fonts::instance().getFont());
     text.setString(name_text);
     text.setFillColor(color);
     text.setOutlineColor(sf::Color::White);
     text.setCharacterSize(50);
-    text.setOrigin(text.getLocalBounds().width / 2,
-                               text.getLocalBounds().height / 2);
+    text.setOrigin({text.getLocalBounds().size.x / 2,
+                               text.getLocalBounds().size.y / 2});
 }

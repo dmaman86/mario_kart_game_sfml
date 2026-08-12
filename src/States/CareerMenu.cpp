@@ -15,34 +15,31 @@
 #include "HostState.h"
 #include "Macros.h"
 
-const sf::Vector2f CARERPOS(150, 150);
-const sf::Vector2f TIMEPOS(150, 325);
-const sf::Vector2f COLLECTPOS(150, 400);
-const sf::Vector2f DKPOS(150, 475);
-const sf::Vector2f GARAGEPOS(150,550);
-const sf::Vector2f SAVEPOS(150, 625);
-const sf::Vector2f NAMEPOS(1000, 100);
-const sf::Vector2f MONEYSPOS(1000, 200);
-const sf::Vector2f CARPOS(1000, 300);
-const sf::Vector2f DRIVERUSER(1000,500);
-const sf::Vector2f RECPOS(990, 450);
+// Positions below are fractions of the DimensionWindow::WIDTH/HEIGHT design
+// resolution (see Macros.h), scaled to the actual window size at Init() time -
+// so this screen still lays out correctly if the window is resized.
+static sf::Vector2f relPos(const sf::Vector2u& windowSize, float designX, float designY)
+{
+	return { windowSize.x * designX / DimensionWindow::WIDTH,
+		windowSize.y * designY / DimensionWindow::HEIGHT };
+}
 
-
-
-const sf::Vector2f SCALECAR(10, 8);
-const sf::Vector2f SIZEREC(300, 300);
-const sf::Rect SIZEDRAIVER(355, 33, 30, 30);
+const sf::Vector2f SCALECAR(8, 6.4f);
+const sf::Vector2f SIZEREC(240, 240);
+const sf::IntRect SIZEDRAIVER({355, 33}, {30, 30});
 
 
 //========================== Constructor / Destructor =========================
 CareerMenu::CareerMenu(MarioKart::GameDataRef& data): m_data(data),
                                                         StateOfMenu(data),
+                                                        m_name(Fonts::instance().getFontMario()),
+                                                        m_moneys(Fonts::instance().getFontMario()),
+                                                        m_car(Fonts::instance().getFontMario()),
+                                                        m_driverUser(Pictures::instance().getTexture(Pictures::MenuButtons1)),
                                                         m_buttons(),
-                                                        m_driverUser(),
-                                                        m_rect(), 
-                                                        m_title()
+                                                        m_rect()
 {
-    
+
     m_soundOn = m_data->user.getIfSound();
 }
 //=============================================================================
@@ -51,28 +48,28 @@ void CareerMenu::Init()
     // carrer title
     auto buttonCarer = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonCarer->setTextureInRect(PositionButtons::carerTitle);
-    buttonCarer->setInPosition(CARERPOS);
+    buttonCarer->setInPosition(relPos(m_windowSize, 120, 120));
     buttonCarer->setInScale(1.25, 1.5);
 
     // time title
     auto buttonTime = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonTime->setTextureInRect(PositionButtons::timeRace);
-    buttonTime->setInPosition(TIMEPOS);
+    buttonTime->setInPosition(relPos(m_windowSize, 120, 260));
 
     //collect coins
     auto buttonCollectionCoins = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonCollectionCoins->setTextureInRect(PositionButtons::collectionCoinsRace);
-    buttonCollectionCoins->setInPosition(COLLECTPOS);
+    buttonCollectionCoins->setInPosition(relPos(m_windowSize, 120, 320));
 
     //dk
     auto buttonDK = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonDK->setTextureInRect(PositionButtons::dkRace);
-    buttonDK->setInPosition(DKPOS);
+    buttonDK->setInPosition(relPos(m_windowSize, 120, 380));
 
     //garage
     auto buttonGarage = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonGarage->setTextureInRect(PositionButtons::garage);
-    buttonGarage->setInPosition(GARAGEPOS);
+    buttonGarage->setInPosition(relPos(m_windowSize, 120, 440));
     buttonGarage->setCallback([this](){
         m_data->stateStack.AddState(StateStack::StateRef(new GarageState(m_data)), false);
     });
@@ -80,7 +77,7 @@ void CareerMenu::Init()
     //save
     auto buttonSave = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonSave->setTextureInRect(PositionButtons::save);
-    buttonSave->setInPosition(SAVEPOS);
+    buttonSave->setInPosition(relPos(m_windowSize, 120, 500));
     buttonSave->setCallback(std::bind(&CareerMenu::saveUser, this));
 
     //back
@@ -96,36 +93,36 @@ void CareerMenu::Init()
     m_buttons[Options::Save] = buttonSave;
     m_buttons[Options::Back] = m_back;
 
-    m_name = sf::Text(m_data->user.getName(),(Fonts::instance().Fonts::getFontMario()), SIZETEXT);
-    m_moneys = sf::Text((std::to_string(m_data->user.getCoins()) + "$"), (Fonts::instance().Fonts::getFontMario()), SIZETEXT);
+    m_name = sf::Text((Fonts::instance().Fonts::getFontMario()), m_data->user.getName(), SIZETEXT);
+    m_moneys = sf::Text((Fonts::instance().Fonts::getFontMario()), (std::to_string(m_data->user.getCoins()) + "$"), SIZETEXT);
     std::string name = m_data->user.getSprite().substr(0, m_data->user.getSprite().find(".png"));
-    m_car = sf::Text(name, (Fonts::instance().Fonts::getFontMario()), SIZETEXT);
-    m_name.setPosition(NAMEPOS);
+    m_car = sf::Text((Fonts::instance().Fonts::getFontMario()), name, SIZETEXT);
+    m_name.setPosition(relPos(m_windowSize, 800, 80));
     m_name.setOutlineThickness(THICK);
-	m_moneys.setPosition(MONEYSPOS);
+	m_moneys.setPosition(relPos(m_windowSize, 800, 160));
     m_moneys.setOutlineThickness(THICK);
-    m_car.setPosition(CARPOS);
+    m_car.setPosition(relPos(m_windowSize, 800, 240));
     m_car.setOutlineThickness(THICK);
 
     m_driverUser.setTexture(Pictures::instance().getTexture(m_data->user.getSprite()));
     m_driverUser.setTextureRect(SIZEDRAIVER);
     m_driverUser.scale(SCALECAR);
-    m_driverUser.setPosition(DRIVERUSER);
+    m_driverUser.setPosition(relPos(m_windowSize, 800, 400));
 
     m_rect.setFillColor(Color::GRAYCOLOR);
     m_rect.setSize(SIZEREC);
     m_rect.setOutlineColor(sf::Color::Green);
     m_rect.setOutlineThickness(5);
-    m_rect.setPosition(RECPOS);
+    m_rect.setPosition(relPos(m_windowSize, 792, 360));
 }
 //=============================================================================
 void CareerMenu::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type) {
+    if (event.is<sf::Event::MouseButtonPressed>()) {
         if(m_soundOn)
         m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-                { event.mouseButton.x, event.mouseButton.y });
+                event.getIf<sf::Event::MouseButtonPressed>()->position);
 
         for(auto it = m_buttons.begin(); it != m_buttons.end(); it++)
         {
@@ -137,10 +134,10 @@ void CareerMenu::HandleEvent(const sf::Event& event)
             }
         }
     }
-    if (sf::Event::MouseMoved == event.type)
+    if (event.is<sf::Event::MouseMoved>())
     {
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseMove.x, event.mouseMove.y });
+            event.getIf<sf::Event::MouseMoved>()->position);
 
         updateColors(location);
 
@@ -227,8 +224,6 @@ void CareerMenu::Draw()
 {
 
     m_data->window->draw(m_background);
-    m_data->window->draw(m_title);
-    m_data->window->draw(m_driver);
     m_data->window->draw(m_name);
     m_data->window->draw(m_moneys);
     m_data->window->draw(m_car);

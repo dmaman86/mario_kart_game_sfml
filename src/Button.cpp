@@ -34,19 +34,19 @@ void Button::setTextureInRect( const sf::IntRect& var )
 //=======================================================================
 void Button::setTextureInRect( int x, int y, int z, int w )
 {
-    m_button.setTextureRect(sf::Rect(x, y, z, w));
+    m_button.setTextureRect(sf::IntRect({x, y}, {z, w}));
 }
 
 //=======================================================================
 void Button::setInScale(float x, float y)
 {
-    m_button.scale( x, y );
+    m_button.scale( {x, y} );
 }
 
 //=======================================================================
 void Button::setIntoScale(float x, float y)
 {
-    m_button.setScale(x, y);
+    m_button.setScale({x, y});
 }
 
 //=======================================================================
@@ -68,7 +68,7 @@ void Button::resetIfSelected()
 }
 
 //=======================================================================
-const sf::Vector2f& Button::getInPosition()
+sf::Vector2f Button::getInPosition()
 {
     return m_button.getPosition();
 }
@@ -76,8 +76,8 @@ const sf::Vector2f& Button::getInPosition()
 //=======================================================================
 void Button::setInOrigin()
 {
-    m_button.setOrigin(m_button.getLocalBounds().width / 2,
-                       m_button.getLocalBounds().height / 2);
+    m_button.setOrigin({m_button.getLocalBounds().size.x / 2,
+                       m_button.getLocalBounds().size.y / 2});
 }
 
 //=======================================================================
@@ -103,13 +103,13 @@ void Button::initCallback()
 //=======================================================================
 float Button::getWidth()
 {
-    return m_button.getGlobalBounds().width;
+    return m_button.getGlobalBounds().size.x;
 }
 
 //=======================================================================
 float Button::getHeight()
 {
-    return m_button.getGlobalBounds().height;
+    return m_button.getGlobalBounds().size.y;
 }
 
 //=======================================================================
@@ -141,6 +141,7 @@ void Button::setFillInColor(sf::Color color)
 {
     m_button.setColor(color);
 }
+
 
 //=======================================================================
 const sf::Sprite& Button::getSprite()

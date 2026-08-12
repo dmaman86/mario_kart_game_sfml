@@ -4,11 +4,13 @@
 
 //================== Constructor ======================
 GameStatusBar::GameStatusBar
-	(sf::RenderWindow& windows) :m_windows(windows), m_minutes(0)
+	(sf::RenderWindow& windows) :
+		m_raceLoc(Fonts::instance().getFontMario()),
+		m_lap(Fonts::instance().getFontMario()),
+		m_timeGame(Fonts::instance().getFontMario()),
+		m_coins(Fonts::instance().getFontMario()),
+		m_windows(windows), m_minutes(0)
 {
-    m_raceLoc.setFont(Fonts::instance().getFontMario());
-    m_lap.setFont(Fonts::instance().getFontMario());
-    m_timeGame.setFont(Fonts::instance().getFontMario());
     m_lap.setCharacterSize(CHATACTER_SIZE);
     m_raceLoc.setCharacterSize(CHATACTER_SIZE);
     m_timeGame.setCharacterSize(CHATACTER_SIZE);
@@ -31,10 +33,10 @@ void GameStatusBar::printGameStatus(const sf::Time &time, int lap, int coins,
 						"/" +std::to_string(coinsfrom));
 
     m_lap.setPosition(LAP_POS);
-    m_raceLoc.setPosition(m_lap.getPosition().x + 
-		m_lap.getGlobalBounds().width + THIRTY, FIFTY);
-    m_timeGame.setPosition(m_raceLoc.getPosition().x +
-		m_raceLoc.getGlobalBounds().width + THIRTY, FIFTY);
+    m_raceLoc.setPosition({m_lap.getPosition().x +
+		m_lap.getGlobalBounds().size.x + THIRTY, FIFTY});
+    m_timeGame.setPosition({m_raceLoc.getPosition().x +
+		m_raceLoc.getGlobalBounds().size.x + THIRTY, FIFTY});
 
     printboard();
 }

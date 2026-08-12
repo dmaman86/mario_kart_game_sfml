@@ -3,6 +3,7 @@
 #include <thread>
 #include <mutex>
 #include <vector>
+#include <optional>
 #include "PlayerOnline.h"
 #include "User.h"
 #include "Services.h"
@@ -32,7 +33,7 @@ private:
     void finishOnline(bool);
 
     //================ Private members ==========================
-    PlayerOnline m_player2;
+    std::optional<PlayerOnline> m_player2;
     User *m_userJoin;
     float m_time_update;
     std::thread m_thread_up;

@@ -3,11 +3,11 @@
 #include <memory>
 #include <string>
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <SFML/Network.hpp>
 
 #include "StateStack.h"
 #include "User.h"
-#include "Services.h"
 
 
 namespace sf
@@ -24,7 +24,6 @@ public:
 
         sf::RenderWindow* window;
         StateStack stateStack;
-        Services services;
         User user;
         sf::Music menuMusic;
     };

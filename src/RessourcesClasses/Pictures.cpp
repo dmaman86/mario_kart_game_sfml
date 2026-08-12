@@ -37,7 +37,6 @@ const std::string Pictures::MenuButtons1 = "menuButtons1.png";
 const std::string Pictures::GameStartGui = "gameStartGui.png";
 const std::string Pictures::helpStateback = "helpStateback.jpeg";
 const std::string Pictures::game_boy = "gameBoy.png";
-const std::string Pictures::about_picture = "about.png";
 
 
 
@@ -51,8 +50,6 @@ Pictures::Pictures():m_drivers(DRIVER_VECTOR_LEN)
 {
     if(!(m_pics[Pictures::MarioDriver] = sf::Texture()).loadFromFile(Pictures::MarioDriver))
         throw std::runtime_error("Cant Open " + Pictures::MarioDriver);
-    if(!(m_pics[Pictures::about_picture] = sf::Texture()).loadFromFile(Pictures::about_picture))
-        throw std::runtime_error("Can't open " + Pictures::about_picture);
     if(!(m_maps[Pictures::rainbow_road] = sf::Image()).loadFromFile(Pictures::rainbow_road))
         throw std::runtime_error("Cant Open " + Pictures::rainbow_road);
     if(!(m_maps[Pictures::donut_plains_1] = sf::Image()).loadFromFile(Pictures::donut_plains_1))
@@ -118,19 +115,19 @@ Pictures::Pictures():m_drivers(DRIVER_VECTOR_LEN)
     for (int i = 0; i < NUMBER_OF_DRIVERS; ++i) {
         m_drivers[i] = (setDriverData(i));
     }
-    m_trafficLight.emplace_back(87,64,8,24);
-    m_trafficLight.emplace_back(96,64,8,24);
-    m_trafficLight.emplace_back(105,64,8,24);
-    m_trafficLight.emplace_back(114,64,8,24);
+    m_trafficLight.emplace_back(sf::Vector2i(87,64), sf::Vector2i(8,24));
+    m_trafficLight.emplace_back(sf::Vector2i(96,64), sf::Vector2i(8,24));
+    m_trafficLight.emplace_back(sf::Vector2i(105,64), sf::Vector2i(8,24));
+    m_trafficLight.emplace_back(sf::Vector2i(114,64), sf::Vector2i(8,24));
 
 
-    m_startCloud.emplace_back(5,1,36,32);
-    m_startCloud.emplace_back(47,1,36,32);
-    m_startCloud.emplace_back(89,1,36,32);
+    m_startCloud.emplace_back(sf::Vector2i(5,1), sf::Vector2i(36,32));
+    m_startCloud.emplace_back(sf::Vector2i(47,1), sf::Vector2i(36,32));
+    m_startCloud.emplace_back(sf::Vector2i(89,1), sf::Vector2i(36,32));
 
-    m_coin.emplace_back(5, 161, 15, 25);
-    m_coin.emplace_back(22, 161, 15, 25);
-    m_coin.emplace_back(37, 160, 15, 25);
+    m_coin.emplace_back(sf::Vector2i(5, 161), sf::Vector2i(15, 25));
+    m_coin.emplace_back(sf::Vector2i(22, 161), sf::Vector2i(15, 25));
+    m_coin.emplace_back(sf::Vector2i(37, 160), sf::Vector2i(15, 25));
 
 
 }

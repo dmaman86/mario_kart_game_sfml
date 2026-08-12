@@ -33,7 +33,6 @@ private:
         LetPlay
     };
     std::map<Options, std::shared_ptr<Button>> m_buttons;
-    std::shared_ptr<Button> m_button_online;
     std::shared_ptr<Button> m_button_carer;
     sf::Sprite m_background;
     sf::RectangleShape m_rect_logo;

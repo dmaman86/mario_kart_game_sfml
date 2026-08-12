@@ -46,7 +46,7 @@ void OnlineRace::InitNetwork()
     m_thread_up = std::thread(&Services::updatePosition, &m_data->services,
                               &m_data->user, &m_player, &m_mutex_player1, &m_finish);
     m_thread_get = std::thread(&Services::getPosition, &m_data->services,
-                               m_userJoin, &m_player2, &m_mutex_player2, &m_finish);
+                               m_userJoin, &*m_player2, &m_mutex_player2, &m_finish);
 }
 
 //============================== Handle Event ==================================
@@ -63,7 +63,7 @@ void OnlineRace::Update(const float deltatime)
 		UpdateNetwork(deltatime);
 		if (m_player.getLap() == max_lap)
 			finishOnline(true);
-		if (m_player2.getLap() == max_lap)
+		if (m_player2->getLap() == max_lap)
 			finishOnline(false);
 	}
 	catch (...) {
@@ -87,21 +87,21 @@ void OnlineRace::UpdateNetwork(float deltatime)
 //=============================================================================
 void OnlineRace::updateDynamic()
 {
-    m_board.updateObjects(m_player2.getLastLocation().x* EIGHT,
-                          m_player2.getLastLocation().y* EIGHT,
-                          (m_player2.getLocation().x * EIGHT),
-                          (m_player2.getLocation().y * EIGHT));
+    m_board.updateObjects(m_player2->getLastLocation().x* EIGHT,
+                          m_player2->getLastLocation().y* EIGHT,
+                          (m_player2->getLocation().x * EIGHT),
+                          (m_player2->getLocation().y * EIGHT));
 }
 
 //=============================================================================
 void OnlineRace::initPositionLikeHost( const std::vector<std::vector<int>>& locations )
 {
     m_player.setLocation(sf::Vector2f(float(locations[0][0]), float(locations[0][1])));
-    m_player2 = PlayerOnline(m_userJoin->getSprite(),
+    m_player2.emplace(m_userJoin->getSprite(),
                              sf::Vector2f(DimensionGame::WIDTH_G / 2.f + HUNDRED,
                                           DimensionGame::HEIGHT_G - FIFTHY),
 							 sf::Vector2f(float(locations[1][0]), float(locations[1][1])));
-    m_board.addObjects(float(locations[1][0])* EIGHT, float(locations[1][1])* EIGHT, &m_player2);
+    m_board.addObjects(float(locations[1][0])* EIGHT, float(locations[1][1])* EIGHT, &*m_player2);
 }
 
 //=============================================================================
@@ -109,11 +109,11 @@ void OnlineRace::initPositionLikeJoin( const std::vector<std::vector<int>>& loca
 {
     m_player.setLocation(sf::Vector2f(float(locations[1][0]), float(locations[1][1])));
 
-    m_player2 = PlayerOnline(m_userJoin->getSprite(),
+    m_player2.emplace(m_userJoin->getSprite(),
                              sf::Vector2f(DimensionGame::WIDTH_G / 2.f + HUNDRED,
                                           DimensionGame::HEIGHT_G - FIFTHY),
 		sf::Vector2f(float(locations[0][0]), float(locations[0][1])));
-    m_board.addObjects(float(locations[0][0])* EIGHT, float(locations[0][1])* EIGHT, &m_player2);
+    m_board.addObjects(float(locations[0][0])* EIGHT, float(locations[0][1])* EIGHT, &*m_player2);
 }
 
 //=============================================================================

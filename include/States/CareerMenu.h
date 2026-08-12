@@ -30,8 +30,6 @@ private:
         Back
     };
 
-    sf::Sprite m_driver;
-    sf::Sprite m_title;
     sf::Text m_name;
     sf::Text m_moneys;
     sf::Text m_car;

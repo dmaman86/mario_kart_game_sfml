@@ -11,8 +11,8 @@ helpState::helpState(MarioKart::GameDataRef& data):
     textureSize = Pictures::instance().getTexture(Pictures::helpStateback).getSize();
 
     m_background.setTexture(Pictures::instance().getTexture(Pictures::helpStateback));
-    m_background.setScale((float)windowSize.x / textureSize.x,
-        (float)windowSize.y / textureSize.y);
+    m_background.setScale({(float)windowSize.x / textureSize.x,
+        (float)windowSize.y / textureSize.y});
 
     m_soundOn = m_data->user.getIfSound();
 }
@@ -24,12 +24,12 @@ void helpState::Init()
 
 void helpState::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type)
+    if (event.is<sf::Event::MouseButtonPressed>())
     {
         if(m_soundOn)
             m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseButton.x, event.mouseButton.y });
+            event.getIf<sf::Event::MouseButtonPressed>()->position);
         if (m_back->validGlobalBound(location))
             m_data->stateStack.RemoveState();
     }

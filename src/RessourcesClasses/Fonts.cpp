@@ -2,10 +2,10 @@
 
 Fonts::Fonts()
 {
-    if( !m_font_game.loadFromFile( "font_game.ttf" ) )
+    if( !m_font_game.openFromFile( "font_game.ttf" ) )
         throw std::runtime_error( "can't open font game" );
 
-    if (!m_fontMario.loadFromFile("marioFont.ttf"))
+    if (!m_fontMario.openFromFile("marioFont.ttf"))
         throw std::runtime_error("can't open font game");
     
 }

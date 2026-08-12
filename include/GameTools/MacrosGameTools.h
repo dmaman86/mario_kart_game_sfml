@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 
-const sf::Rect SKY_LINE_RECT(0, 0, 300, 32);
+const sf::IntRect SKY_LINE_RECT({0, 0}, {300, 32});
 
 const sf::Vector2f SKY_LINE_SCALE(4, 4);
 const sf::Vector2f SPEED_SCREEN_SCALE(0.65f, 0.5f);

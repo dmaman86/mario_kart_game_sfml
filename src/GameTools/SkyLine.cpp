@@ -4,21 +4,17 @@
 #include "MacrosGameTools.h"
 
 //================== Conctructor =======================
-SkyLine::SkyLine(const std::string& str)
+SkyLine::SkyLine(const std::string& str) :
+	m_back(Pictures::instance().getTexture(str.substr(0, str.find('.')) + SKY_B_PNG)),
+	m_front(Pictures::instance().getTexture(str.substr(0, str.find('.')) + SKY_F_PNG))
 {
-	 std::string name = str.substr(0, str.find('.'));
-	 auto sb  = name + SKY_B_PNG;
-	 auto sf = name + SKY_F_PNG;
-
-	 m_back.setTexture(Pictures::instance().getTexture(sb));
 	 m_back.setTextureRect(SKY_LINE_RECT);
 	 m_back.setScale(SKY_LINE_SCALE);
-	 m_back.setPosition(0, DimensionWindow::HEIGHT / TEN);
+	 m_back.setPosition({0.f, float(DimensionWindow::HEIGHT / TEN)});
 
-	 m_front.setTexture(Pictures::instance().getTexture(sf));
 	 m_front.setTextureRect(SKY_LINE_RECT);
 	 m_front.setScale(SKY_LINE_SCALE);
-	 m_front.setPosition(0, DimensionWindow::HEIGHT / TEN);
+	 m_front.setPosition({0.f, float(DimensionWindow::HEIGHT / TEN)});
 }
 
 //=============================================================================
@@ -29,22 +25,22 @@ SkyLine::SkyLine(const std::string& str)
 		 auto s_f = m_front.getTextureRect();
 		 auto s_b = m_back.getTextureRect();
 
-		 if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+		 if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 		 {
-			 s_f.left += TWO;
-			 s_b.left += ONE;
+			 s_f.position.x += TWO;
+			 s_b.position.x += ONE;
 		 }
-		 else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
-			 if (s_f.left <= TEN)
+		 else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
+			 if (s_f.position.x <= TEN)
 			 {
-				 s_f.left = MIDDLE_SKY_FRONT;
-				 s_b.left = MIDDLE_SKY_BACK;
+				 s_f.position.x = MIDDLE_SKY_FRONT;
+				 s_b.position.x = MIDDLE_SKY_BACK;
 			 }
-			 s_f.left -= TWO;
-			 s_b.left -= ONE;
+			 s_f.position.x -= TWO;
+			 s_b.position.x -= ONE;
 		 }
-		 s_f.left %= SIZE_SKY_FRONT;
-		 s_b.left %= SIZE_SKY_BACK;
+		 s_f.position.x %= SIZE_SKY_FRONT;
+		 s_b.position.x %= SIZE_SKY_BACK;
 
 		 m_front.setTextureRect(s_f);
 		 m_back.setTextureRect(s_b);

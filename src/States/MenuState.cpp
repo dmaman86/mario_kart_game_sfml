@@ -1,25 +1,28 @@
 #include "MenuState.h"
 #include "Pictures.h"
 #include "helpState.h"
-#include "GetDataState.h"
 #include "SettingsState.h"
 #include "CareerState.h"
 #include <iostream>
 #include "Macros.h"
 
 
-const sf::Vector2f SIZELOGO(450, 250);
-const sf::Vector2f PLAYPOS(100, 350);
-const sf::Vector2f HELPPOS(100, 550);
-const sf::Vector2f SETTINGSPOS(100, 450);
-const sf::Vector2f ONLINEPOS(800, 350);
-const sf::Vector2f CARERPOS(1100, 350);
-const int TWOHUNDREDANDFIFTY = 250;
+const sf::Vector2f SIZELOGO(360, 200);
+
+// Fractions of the DimensionWindow::WIDTH/HEIGHT design resolution, scaled to
+// the actual window size at Init() time - adapts if the window is resized.
+static sf::Vector2f relPos(const sf::Vector2u& windowSize, float designX, float designY)
+{
+	return { windowSize.x * designX / DimensionWindow::WIDTH,
+		windowSize.y * designY / DimensionWindow::HEIGHT };
+}
 
 
 
 MenuState::MenuState(MarioKart::GameDataRef& data) :m_data(data),
                                                     m_buttons(),
+                                                    m_background(Pictures::instance().getTexture(Pictures::menuBackground)),
+                                                    m_click(Sounds::instance().getSoundBuffer(Sounds::click)),
                                                     m_showExtra(false),
                                                     m_rect_logo()
 {
@@ -33,45 +36,36 @@ void MenuState::Init()
     textureSize = Pictures::instance().getTexture(Pictures::menuBackground).getSize();
 
     m_background.setTexture(Pictures::instance().getTexture(Pictures::menuBackground));
-    m_background.setScale((float)windowSize.x / textureSize.x,
-                          (float)windowSize.y / textureSize.y);
+    m_background.setScale({(float)windowSize.x / textureSize.x,
+                          (float)windowSize.y / textureSize.y});
 
-    auto sprite = sf::Sprite();
-    sprite.setTexture(Pictures::instance().getTexture(Pictures::marioLogo));
-    m_rect_logo.setTexture(sprite.getTexture());
+    m_rect_logo.setTexture(&Pictures::instance().getTexture(Pictures::marioLogo));
     m_rect_logo.setSize(SIZELOGO);
-    m_rect_logo.setOrigin(m_rect_logo.getGlobalBounds().width / 2,
-                          m_rect_logo.getGlobalBounds().height / 2);
-    m_rect_logo.setPosition(sf::Vector2f(float(windowSize.x /2), float((windowSize.y /2) - TWOHUNDREDANDFIFTY)) );
+    m_rect_logo.setOrigin({m_rect_logo.getGlobalBounds().size.x / 2,
+                          m_rect_logo.getGlobalBounds().size.y / 2});
+    m_rect_logo.setPosition(relPos(windowSize, 576, 124));
 
 
     auto buttonLetPlay = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonLetPlay->setTextureInRect(PositionButtons::letPlay);
-    buttonLetPlay->setInPosition(PLAYPOS);
+    buttonLetPlay->setInPosition(relPos(windowSize, 80, 280));
 
     auto buttonSettings = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonSettings->setTextureInRect(PositionButtons::settings);
-    buttonSettings->setInPosition(SETTINGSPOS);
+    buttonSettings->setInPosition(relPos(windowSize, 80, 360));
     buttonSettings->setCallback([this](){
         m_data->stateStack.AddState(StateStack::StateRef(new SettingsState(m_data)), false);
     });
 
     auto buttonHelp = std::make_shared<Button>(Pictures::MenuButtons1);
     buttonHelp->setTextureInRect(PositionButtons::help);
-    buttonHelp->setInPosition(HELPPOS);
+    buttonHelp->setInPosition(relPos(windowSize, 80, 440));
     buttonHelp->setCallback([this](){
         m_data->stateStack.AddState(StateStack::StateRef(new helpState(m_data)), false);
     });
-    m_button_online = std::make_shared<Button>(Pictures::MenuButtons1);
-    m_button_online->setTextureInRect(PositionButtons::online);
-    m_button_online->setInPosition(ONLINEPOS);
-    m_button_online->setCallback([this](){
-        m_data->user.setOnline(true);
-        m_data->stateStack.AddState(StateStack::StateRef(new GetDataState(m_data)), false);
-    });
     m_button_carer = std::make_shared<Button>(Pictures::MenuButtons1);
     m_button_carer->setTextureInRect(PositionButtons::carer);
-    m_button_carer->setInPosition(CARERPOS);
+    m_button_carer->setInPosition(relPos(windowSize, 880, 280));
     m_button_carer->setCallback([this](){
         m_data->stateStack.AddState(StateStack::StateRef(new CareerState(m_data)), false);
     });
@@ -87,17 +81,15 @@ void MenuState::Init()
 
 void MenuState::HandleEvent(const sf::Event& event)
 {
-    if (sf::Event::MouseButtonPressed == event.type)
+    if (event.is<sf::Event::MouseButtonPressed>())
     {
         if(m_onSound)
             m_click.play();
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseButton.x, event.mouseButton.y });
+            event.getIf<sf::Event::MouseButtonPressed>()->position);
 
         if(m_showExtra)
         {
-            if(m_button_online->validGlobalBound(location))
-                m_button_online->initCallback();
             if(m_button_carer->validGlobalBound(location))
                 m_button_carer->initCallback();
         }
@@ -113,10 +105,10 @@ void MenuState::HandleEvent(const sf::Event& event)
             }
         }
     }
-    if (sf::Event::MouseMoved == event.type)
+    if (event.is<sf::Event::MouseMoved>())
     {
         auto location = m_data->window->mapPixelToCoords(
-            { event.mouseMove.x, event.mouseMove.y });
+            event.getIf<sf::Event::MouseMoved>()->position);
 
 		updateColors(location);
     }
@@ -132,13 +124,8 @@ void MenuState::updateColors(const sf::Vector2f& loc)
     }
 
     m_button_carer->setFillInColor(Color::REGULARCOLOR);
-    m_button_online->setFillInColor(Color::REGULARCOLOR);
 
-    if (m_button_online->validGlobalBound(loc))
-    {
-        m_button_online->setFillInColor(Color::TRANSPARENCYCOLOR);
-    }
-    else if(m_button_carer->validGlobalBound(loc))
+    if(m_button_carer->validGlobalBound(loc))
     {
         m_button_carer->setFillInColor(Color::TRANSPARENCYCOLOR);
     }
@@ -159,7 +146,6 @@ void MenuState::Draw()
 
 	if(m_showExtra)
     {
-	    m_data->window->draw(*m_button_online.get());
 	    m_data->window->draw(*m_button_carer.get());
     }
 }
